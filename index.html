@@ -187,6 +187,7 @@ addEventListener('DOMContentLoaded',async()=>{
   await prikazi();if(await gost)$('kasnije').textContent='Otkaži';else if(!await L.meta('ses')){gotovo=true;udji()}uskladi();
 });
 window.nazad=()=>{
+  const pm=document.querySelector('.pod>[aria-expanded=true]');if(pm){pm.click();return true}
   for(const i of['prijava','ask'])if($(i).open){$(i).close();return true}
   if($('dlg').open){$('cancel').click();return true}
   if(/^#[vp]-/.test(location.hash)){location.hash=/^#v-/.test(location.hash)&&document.querySelector('#one .two')&&$('one').dataset.nazad||'#sve';return true}
@@ -215,15 +216,18 @@ window.nazad=()=>{
 </defs></svg>
 
 <style>
-header{background:var(--leaf);color:#f3f9e6;overflow:hidden}
+header{background:var(--leaf);color:#f3f9e6;position:relative;z-index:5}
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px;padding-top:28px}
 .top h1{font-size:clamp(34px,6vw,52px)}.top h1 a{color:inherit;text-decoration:none}
 .bed{display:flex;gap:clamp(14px,3vw,38px);height:84px;margin-top:18px;overflow:hidden;justify-content:space-between}
 .bed svg{flex:none;width:92px;height:92px}.bed svg:nth-child(even){margin-top:16px}.bed svg:nth-child(3n){margin-top:7px}
 .soil{min-height:22px;background:var(--soil);position:relative}
 #vrste{display:flex;flex-wrap:wrap;gap:0 6px;padding-inline:calc(max(16px,3vw) - 12px)}
-#vrste a{color:#f8f1e2;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 12px;border-bottom:4px solid transparent;border-top:4px solid transparent}
-#vrste a:hover{text-decoration:underline;text-underline-offset:4px}#vrste a[aria-current]{border-bottom-color:#f0a51c}#vrste a:focus-visible{outline-color:#f8f1e2;outline-offset:-4px}
+.pod{position:relative}.pod>button{background:none;border-width:4px 0;border-style:solid;border-radius:0;gap:8px}.pod>button::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-bottom:-5px}.pod>button[aria-expanded=true]{background:#0003}
+.meni{position:absolute;top:100%;left:0;z-index:9;width:max-content;max-width:min(340px,calc(100vw - 16px));max-height:min(60vh,420px);overflow-y:auto;background:var(--bg);border-radius:0 0 10px 10px;box-shadow:0 10px 28px #0006;padding:6px 0}
+.meni a{display:flex;align-items:center;min-height:44px;padding:8px 18px;color:var(--ink);text-decoration:none;line-height:1.3;overflow-wrap:anywhere}.meni a:hover,.meni a:focus-visible{background:var(--pale);outline-offset:-3px}.meni a:first-child{font-weight:700;border-bottom:1px solid var(--line)}.meni a[aria-current]{font-weight:700}
+#vrste>a,.pod>button{color:#f8f1e2;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 12px;border-bottom:4px solid transparent;border-top:4px solid transparent}
+#vrste>a:hover,.pod>button:hover{text-decoration:underline;text-underline-offset:4px}#vrste>a[aria-current],.pod>button[aria-current]{border-bottom-color:#f0a51c}#vrste>a:focus-visible,.pod>button:focus-visible{outline-color:#f8f1e2;outline-offset:-4px}
 .top .act{flex-wrap:nowrap;align-items:center}#q{width:300px;border-color:transparent}#q:focus-visible{outline-color:#f0a51c}#add{flex:none}
 @media(max-width:700px){.top .act{width:100%}#q{width:auto;flex:1}.bed{height:62px}.bed svg{width:68px;height:68px}}
 </style>
@@ -301,6 +305,7 @@ textarea{min-height:110px;resize:vertical}
 <h2 id="ft">Nova sorta</h2>
 <div class="f">
 <label class="w6">Povrće<input id="f-veg" list="names" maxlength="60" autocomplete="off" placeholder="npr. Paradajz"></label>
+<label class="w6">Podgrupa (nije obavezno)<input id="f-grp" list="grps" maxlength="60" autocomplete="off" placeholder="Izaberi postojeću ili upiši novu"></label>
 <label>Naziv sorte<input id="f-name" maxlength="80" autocomplete="off"></label>
 <label>Godina sadnje<input id="f-year" inputmode="numeric" maxlength="4"></label>
 <label class="w6">Opis<textarea id="f-notes" maxlength="8000"></textarea></label>
@@ -309,7 +314,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="foot"><div class="act"><button class="main" id="save">Sačuvaj</button><button type="button" id="cancel">Otkaži</button></div><p id="err" role="alert"></p></div>
 </form></dialog>
 <dialog id="ask" aria-labelledby="askt"><form method="dialog" style="padding-bottom:22px"><h2 id="askt">Obrisati ovu sortu?</h2><p id="askp"></p><div class="act"><button type="button" class="main" id="yes">Obriši</button><button>Zadrži</button></div></form></dialog>
-<datalist id="names"></datalist>
+<datalist id="names"></datalist><datalist id="grps"></datalist>
 <input type="file" id="file" accept="image/*" multiple hidden>
 
 <script>
@@ -326,30 +331,33 @@ const msg=e=>({quota_exceeded:'Baza je puna. Obriši nešto pa pokušaj ponovo.'
 $('bed').innerHTML=['sargarepa','salata','luk','paradajz','krompir','paprika','klica','patlidzan','tikva','krastavac','mahuna'].map(i=>`<svg><use href="#${i}"/></svg>`).join('');
 
 let db=null,assets=null,items=[],ready=false,draft=null,busy=0,shown='',target='form';
-const col='povrce',F=['veg','name','year','notes'];
+const col='povrce',F=['veg','grp','name','year','notes'];
 const by=id=>items.find(x=>x.id===id),photos=v=>Array.isArray(v?.photos)?v.photos:[];
 const say=t=>{$('notet').textContent=t||'';$('note').hidden=!t};
 
 const VEG=['Paradajz','Paprika','Krastavac','Tikvice','Bundeva','Šargarepa','Crni luk','Beli luk','Praziluk','Krompir','Patlidžan','Pasulj','Boranija','Grašak','Salata','Kupus','Spanać','Blitva','Cvekla','Rotkvice','Kukuruz','Lubenica','Bosiljak'];
 const slug=n=>fold(n).trim().replace(/[^a-z0-9]/g,c=>c==' '?'-':'_'+c.charCodeAt(0).toString(36))||'nerazvrstano';
-let cur='',navs='';
+let cur='',curG='',navs='';
 const yrs=v=>v.year?v.year+'.':'Bez godine';
 function list(){
-  cur=/^#p-([\w-]+)$/.exec(location.hash)?.[1]||'';
+  [,cur='',curG='']=/^#p-([\w-]+)(?:\.([\w-]+))?$/.exec(location.hash)||[];
   if(cur&&ready&&!items.some(v=>slug(v.veg)===cur))cur='';
+  const uG=v=>v.grp?slug(v.grp):'';if(curG&&ready&&!items.some(v=>slug(v.veg)===cur&&uG(v)===curG))curG='';
   const q=cur?'':fold($('q').value.trim()),name=(a,b)=>String(a||'').localeCompare(String(b||''),'sr-Latn');
   $('q').hidden=!items.length;
-  const r=items.filter(v=>cur?slug(v.veg)===cur:!q||fold([v.veg,v.name,v.sort,v.notes,v.year].join(' ')).includes(q)).sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)||(b.year||0)-(a.year||0)||name(a.name,b.name));
+  const r=items.filter(v=>cur?slug(v.veg)===cur&&(!curG||uG(v)===curG):!q||fold([v.veg,v.grp,v.name,v.sort,v.notes,v.year].join(' ')).includes(q)).sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)||(b.year||0)-(a.year||0)||name(a.name,b.name));
   const tile=(href,p,ic,n,h,t)=>`<a class="card" href="#${E(href)}"><div class="pic">${aid(p)?`<img src="${aid(p)}" alt="" loading="lazy">`:svg(ic)}${n>1?`<b>${pl(n,'slika','slike','slika')}</b>`:''}</div><div class="t"><h3>${E(h)}</h3>${t?`<p>${E(t)}</p>`:''}</div></a>`;
   const sort=(v,t)=>tile('v-'+v.id,photos(v)[0],v.veg||v.name,photos(v).length,v.name,t);
   const by2=(a,f)=>{const m=new Map();for(const v of a){const k=f(v);m.has(k)||m.set(k,[]);m.get(k).push(v)}return[...m]};
   let h='';
-  if(cur&&r.length){const l=r[0].veg||'Nerazvrstano';h=`<h2 class="vg">${svg(l)}${E(l)}</h2>`+by2(r,yrs).map(([y,a])=>`<h3 class="yr">${E(y)}</h3><div class="g">${a.map(v=>sort(v,'')).join('')}</div>`).join('')}
+  if(cur&&r.length){const l=r[0].veg||'Nerazvrstano';h=`<h2 class="vg">${svg(l)}<span>${E(curG?l+': '+r[0].grp:l)}</span></h2>`+by2(r,yrs).map(([y,a])=>`<h3 class="yr">${E(y)}</h3><div class="g">${a.map(v=>sort(v,'')).join('')}</div>`).join('')}
   else if(q&&r.length)h=`<div class="g">${r.map(v=>sort(v,[v.veg,yrs(v)].filter(Boolean).join(', '))).join('')}</div>`;
   else if(r.length)h=`<div class="g">${by2(r,v=>slug(v.veg)).map(([k,a])=>tile('p-'+k,a.map(v=>photos(v)[0]).find(Boolean),a[0].veg||'',0,a[0].veg||'Nerazvrstano',pl(a.length,'sorta','sorte','sorti'))).join('')}</div>`;
   $('grid').innerHTML=h;
   const na=/^#v-/.test(location.hash)?by(location.hash.slice(3)):null,akt=na?slug(na.veg):cur;
-  const nav=`<a href="#sve"${!na&&!cur?' aria-current="true"':''}>Početna</a>`+by2([...items].sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)),v=>slug(v.veg)).map(([k,a])=>`<a href="#p-${E(k)}"${k===akt?' aria-current="true"':''}>${E(a[0].veg||'Nerazvrstano')}</a>`).join('');
+  const nav=`<a href="#sve"${!na&&!cur?' aria-current="true"':''}>Početna</a>`+by2([...items].sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)),v=>slug(v.veg)).map(([k,a])=>{const l=E(a[0].veg||'Nerazvrstano'),c=k===akt?' aria-current="true"':'';
+    const gr=by2(a.filter(v=>v.grp),uG).sort((x,y)=>name(x[1][0].grp,y[1][0].grp)),ag=k===akt?(na?uG(na):curG):'';
+    return gr.length?`<div class="pod"><button type="button" aria-expanded="false" aria-controls="m-${E(k)}"${c}>${l}</button><div class="meni" id="m-${E(k)}" hidden><a href="#p-${E(k)}">Sve sorte</a>${gr.map(([g,x])=>`<a href="#p-${E(k)}.${E(g)}"${g===ag?' aria-current="true"':''}>${E(x[0].grp)}</a>`).join('')}</div></div>`:`<a href="#p-${E(k)}"${c}>${l}</a>`}).join('');
   if(nav!==navs)$('vrste').innerHTML=navs=nav;
   $('names').innerHTML=[...new Map([...VEG,...items.map(v=>v.veg).filter(Boolean)].map(n=>[fold(n),n])).values()].map(n=>`<option value="${E(n)}">`).join('');
   $('empty').hidden=!!r.length;
@@ -361,13 +369,13 @@ function one(){
   $('one').hidden=!id;$('list').hidden=!!id;
   if(!id){shown='';return}
   if(!v){shown='';$('one').innerHTML=`<h2>${ready?'Ova sorta više ne postoji':'Učitavam…'}</h2>`;return}
-  $('one').dataset.nazad='#p-'+slug(v.veg);
+  $('one').dataset.nazad='#p-'+slug(v.veg)+(v.grp?'.'+slug(v.grp):'');
   const key=JSON.stringify([v,!!assets]);if(key===shown)return;shown=key;
   const p=photos(v);
   $('one').innerHTML=`<div class="two"><div>
   <div class="gal" id="gal" tabindex="0" aria-label="Slike">${p.length?p.map(x=>`<figure><img src="${aid(x)}" alt="${E(v.name)}">${x.cap?`<figcaption>${E(x.cap)}</figcaption>`:''}</figure>`).join(''):`<figure class="no">${svg(v.veg||v.name)}</figure>`}</div>
   ${p.length>1?`<div class="nav"><button data-a="prev">Prethodna</button><span>${pl(p.length,'slika','slike','slika')}</span><button data-a="next">Sledeća</button></div>`:''}</div>
-  <div><h2>${E(v.name)}</h2><p class="sub">${E([v.veg,v.year?'godina sadnje '+v.year+'.':''].filter(Boolean).join(', '))}</p>
+  <div><h2>${E(v.name)}</h2><p class="sub">${E([v.veg,v.grp,v.year?'godina sadnje '+v.year+'.':''].filter(Boolean).join(', '))}</p>
   ${v.notes?`<p class="txt">${E(v.notes)}</p>`:''}
   ${assets?`<div class="act" style="margin-top:22px"><button class="main" data-a="edit">Izmeni</button><button data-a="photo">Dodaj slike</button><button data-a="del">Obriši</button></div>`:''}</div></div>`;
 }
@@ -376,10 +384,12 @@ const render=()=>{list();one()};
 /* form */
 function open(v){
   draft={id:v?v.id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),old:!!v,photos:photos(v).map(p=>({...p})),fresh:[],gone:[]};
-  const x=v||{veg:cur?items.find(i=>slug(i.veg)===cur)?.veg:'',year:new Date().getFullYear()};for(const f of F)$('f-'+f).value=x[f]??'';
+  const x=v||{veg:cur?items.find(i=>slug(i.veg)===cur)?.veg:'',grp:curG?items.find(i=>slug(i.veg)===cur&&i.grp&&slug(i.grp)===curG)?.grp:'',year:new Date().getFullYear()};for(const f of F)$('f-'+f).value=x[f]??'';
   show();
 }
-function show(){$('ft').textContent=draft.old?'Izmeni sortu':'Nova sorta';$('err').textContent=$('uerr').textContent='';pics();if(!$('dlg').open)$('dlg').showModal()}
+function grps(){const k=slug($('f-veg').value);$('grps').innerHTML=[...new Map(items.filter(v=>v.grp&&slug(v.veg)===k).map(v=>[slug(v.grp),v.grp])).values()].map(g=>`<option value="${E(g)}">`).join('')}
+$('f-veg').addEventListener('input',grps);
+function show(){grps();$('ft').textContent=draft.old?'Izmeni sortu':'Nova sorta';$('err').textContent=$('uerr').textContent='';pics();if(!$('dlg').open)$('dlg').showModal()}
 function pics(){
   $('ph').innerHTML=draft.photos.map((p,i)=>`<div><img src="${aid(p)}" alt="">${i?`<button type="button" data-m="${i}">Stavi za naslovnu</button>`:'<em>Naslovna slika</em>'}<button type="button" data-r="${i}">Ukloni</button></div>`).join('');
 }
@@ -427,6 +437,12 @@ $('cancel').onclick=cancel;$('dlg').addEventListener('cancel',e=>{e.preventDefau
 
 $('add').onclick=$('add2').onclick=()=>open();
 $('q').oninput=()=>{keep();if(/^#[vp]-/.test(location.hash))location.hash='sve';else list()};
+function meni(b){
+  for(const x of document.querySelectorAll('.pod>button')){const o=x===b&&x.getAttribute('aria-expanded')!='true',m=x.nextElementSibling;x.setAttribute('aria-expanded',o);m.hidden=!o;
+    if(o){m.style.left=0;m.style.left=Math.min(0,document.documentElement.clientWidth-8-m.getBoundingClientRect().right)+'px'}}
+}
+document.addEventListener('click',e=>meni(e.target.closest('.pod>button')));
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){const b=document.querySelector('.pod>[aria-expanded=true]');if(b){meni();b.focus()}}});
 document.querySelector('header').addEventListener('click',e=>{if(e.target.closest('a')&&$('q').value){$('q').value='';list();keep()}});
 let del=null;
 const slide=n=>{const g=$('gal');g?.scrollBy({left:n*g.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
