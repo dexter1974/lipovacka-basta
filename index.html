@@ -54,8 +54,10 @@ const izmeni=f=>brava('meta',async()=>{const m=await L.meta('sync')||{docs:{},up
 const slikeOd=d=>Array.isArray(d?.photos)?d.photos.map(p=>p.id):[],isto=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
 const kanal=self.BroadcastChannel?new BroadcastChannel('basta'):null;
 let cb=null,gotovo=false,stanje='',ceka=0;
+/* Na webu bez prijave: posetilac cita javne sorte iz memorije i nista ne moze da menja. */
+let javno=[];const vlasnik=new Map(),gost=L.sveSlike?Promise.resolve(false):L.meta('ses').then(s=>!s);
 
-const fire=async()=>{if(!cb)return;const a=await L.list();cb({docs:a.map(x=>({id:x.id,exists:true,data:()=>x.data})),metadata:{fromCache:!gotovo&&!a.length}})};
+const fire=async()=>{if(!cb)return;const a=await gost?javno:await L.list();cb({docs:a.map(x=>({id:x.id,exists:true,data:()=>x.data})),metadata:{fromCache:!gotovo&&!a.length}})};
 const javi=()=>{fire();kanal?.postMessage(1)};
 if(kanal)kanal.onmessage=()=>{fire();prikazi()};
 
@@ -70,6 +72,10 @@ const sesija=()=>brava('ses',async()=>{
   const s=await L.meta('ses');if(!s)throw{status:401};if(s.do-Date.now()>90000)return s;
   try{return await prijavi({refresh_token:s.r},'refresh_token')}catch(e){if([400,401,403].includes(e?.status)){await L.setMeta('ses',null);throw{status:401}}throw e}
 });
+async function citajJavno(){
+  const r=await fetch(B+'/rest/v1/sorte?select=id,user_id,data&deleted=is.false&order=id&limit=1000',{headers:{apikey:K},cache:'no-store'});if(!r.ok)throw await greska(r);
+  const a=await r.json(),novo=!isto(a,javno)||!gotovo;javno=a;for(const x of a)for(const i of slikeOd(x.data))vlasnik.set(i,x.user_id);gotovo=true;if(novo)fire();
+}
 async function zovi(put,o={}){
   const s=await sesija(),p=typeof put=='function'?put(s.uid):put;
   const r=await fetch(B+p,{...o,headers:{apikey:K,Authorization:'Bearer '+s.a,...o.headers}});
@@ -127,6 +133,7 @@ let radi=null,opet=false,tajmer=0;
 function uskladi(){
   if(radi){opet=true;return radi}
   return radi=brava('sync',async()=>{
+    if(await gost){try{await citajJavno();stanje=''}catch(e){stanje='mreza';if(!gotovo){gotovo=true;fire()}}return}
     if(!await L.meta('ses')){stanje='prijava';gotovo=true;fire();return}
     try{if(!stanje)stanje='radi';prikazi();await povuci();await posalji();stanje='';prikazi();if(L.sveSlike)await skiniSve();skeniraj()}
     catch(e){stanje=e?.status===401?'prijava':e?.status?'greska':'mreza';window.poslednjaGreska=e;if(!gotovo){gotovo=true;fire()}}
@@ -140,7 +147,7 @@ setInterval(()=>{if(!document.hidden)uskladi()},20000);
 const uToku=new Map();
 const skini=id=>{if(!uToku.has(id))uToku.set(id,(async()=>{const b=await uzmiSliku(id);await L.putPhoto(id,b);await izmeni(m=>{m.up[id]=1})})().finally(()=>uToku.delete(id)));return uToku.get(id)};
 async function skiniSve(){for(const x of await L.list())for(const i of slikeOd(x.data))if(!await L.hasPhoto(i))try{await skini(i)}catch(e){if(!e?.status)throw e}}
-async function popuni(g){g.dataset.ok=1;const id=g.dataset.sl;try{let u=await L.photoUrl(id);if(!u&&await L.meta('ses')){await skini(id);u=await L.photoUrl(id)}if(u){g.src=u;return}}catch(e){}delete g.dataset.ok}
+async function popuni(g){g.dataset.ok=1;const id=g.dataset.sl;try{if(await gost){g.loading='lazy';g.src=`${B}/storage/v1/object/public/slike/${vlasnik.get(id)}/${id}.jpg`;return}let u=await L.photoUrl(id);if(!u&&await L.meta('ses')){await skini(id);u=await L.photoUrl(id)}if(u){g.src=u;return}}catch(e){}delete g.dataset.ok}
 const skeniraj=()=>document.querySelectorAll('img[data-sl]:not([data-ok])').forEach(popuni);
 new MutationObserver(skeniraj).observe(document,{childList:true,subtree:true});
 
@@ -153,12 +160,14 @@ const db={doc,collection:()=>({onSnapshot:f=>{cb=f;fire()}})};
 const assets={upload:async b=>{const id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');await L.putPhoto(id,b);return{id}},
   delete:async id=>{await izmeni(m=>{if(m.up[id]&&!m.del.includes(id))m.del.push(id)});await L.removePhoto(id);zakazi();return{deleted:true}}};
 let snap=null,data={};try{const n=JSON.parse(localStorage.getItem('nacrt')||'null');if(n?.draft)data=n}catch(e){}
-window.claude={use:async n=>({db,assets})[n]||null,hot:{data,snapshot:f=>{snap=f}}};
+window.claude={use:async n=>n=='assets'&&await gost?null:({db,assets})[n]||null,hot:{data,snapshot:f=>{snap=f}}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&snap)try{localStorage.setItem('nacrt',JSON.stringify(snap()))}catch(e){}});
 
 /* prijava i poruka o vezi */
 async function prikazi(){
-  if(!$('veza'))return;const s=await L.meta('ses');ceka=await izmeni(m=>zaSlanje(m).length+m.del.length);
+  if(!$('veza'))return;
+  if(await gost){const t=stanje=='mreza'?'Nema veze sa bazom. Pokušaj ponovo malo kasnije.':'';$('vezat').textContent=t;$('veza').hidden=!t;$('udji').hidden=true;$('odjava').hidden=false;$('odjava').textContent='Prijava';return}
+  const s=await L.meta('ses');ceka=await izmeni(m=>zaSlanje(m).length+m.del.length);
   const t=!s?'Prijavi se da bi sorte bile iste na svim uređajima.':stanje=='mreza'?(ceka?'Nema veze sa bazom. Izmene su sačuvane ovde i poslaće se kasnije.':'Nema veze sa bazom. Vidiš poslednje sačuvane podatke.'):stanje=='greska'?'Slanje u bazu nije uspelo. Izmene su sačuvane ovde, pokušaću ponovo.':ceka&&stanje=='radi'?'Šaljem izmene…':'';
   $('vezat').textContent=t;$('veza').hidden=!t;$('udji').hidden=!!s;$('odjava').hidden=!s;
 }
@@ -166,15 +175,16 @@ addEventListener('DOMContentLoaded',async()=>{
   const udji=()=>{$('perr').textContent='';$('prijava').showModal()};
   $('udji').onclick=udji;$('kasnije').onclick=()=>$('prijava').close();
   $('pform').onsubmit=async e=>{e.preventDefault();$('pok').disabled=true;$('perr').textContent='';
-    try{await prijavi({email:$('pmail').value.trim(),password:$('ploz').value},'password');$('ploz').value='';$('prijava').close();stanje='';gotovo=false;uskladi()}
+    try{await prijavi({email:$('pmail').value.trim(),password:$('ploz').value},'password');$('ploz').value='';$('prijava').close();if(await gost){location.reload();return}stanje='';gotovo=false;uskladi()}
     catch(x){$('perr').textContent=x?.status?(x.status==400?'Email ili lozinka nisu ispravni.':x.status==429?'Previše pokušaja. Sačekaj malo.':'Prijava nije uspela. Pokušaj ponovo.'):'Nema veze sa bazom. Proveri internet.'}
     $('pok').disabled=false};
   $('odjava').onclick=async()=>{
+    if(await gost){udji();return}
     $('odjava').disabled=true;await uskladi();const n=await izmeni(m=>zaSlanje(m).length);
     if(n||stanje){$('vezat').textContent='Ne mogu da te odjavim dok se sve izmene ne pošalju. Poveži se na internet pa pokušaj ponovo.';$('veza').hidden=false}
-    else{for(const x of await L.list()){for(const i of slikeOd(x.data))await L.removePhoto(i);await L.remove(x.id)}await L.setMeta('sync',null);await L.setMeta('ses',null);gotovo=true;location.hash='sve';javi();prikazi();udji()}
+    else{for(const x of await L.list()){for(const i of slikeOd(x.data))await L.removePhoto(i);await L.remove(x.id)}await L.setMeta('sync',null);await L.setMeta('ses',null);localStorage.removeItem('nacrt');snap=null;location.hash='sve';if(!L.sveSlike){location.reload();return}gotovo=true;javi();prikazi();udji()}
     $('odjava').disabled=false};
-  await prikazi();if(!await L.meta('ses')){gotovo=true;udji()}uskladi();
+  await prikazi();if(await gost)$('kasnije').textContent='Otkaži';else if(!await L.meta('ses')){gotovo=true;udji()}uskladi();
 });
 window.nazad=()=>{
   for(const i of['prijava','ask'])if($(i).open){$(i).close();return true}
@@ -336,7 +346,7 @@ function list(){
   $('grid').innerHTML=h;
   $('names').innerHTML=[...new Map([...VEG,...items.map(v=>v.veg).filter(Boolean)].map(n=>[fold(n),n])).values()].map(n=>`<option value="${E(n)}">`).join('');
   $('empty').hidden=!!r.length;
-  if(ready){$('et').textContent=items.length?'Nema takve sorte':'Bašta je još prazna';$('ep').textContent=items.length?'Probaj drugu reč.':'Upiši povrće, naziv sorte i godinu sadnje, pa dodaj slike i opis.';$('add2').hidden=!!items.length||!assets}
+  if(ready){$('et').textContent=items.length?'Nema takve sorte':'Bašta je još prazna';$('ep').textContent=items.length?'Probaj drugu reč.':assets?'Upiši povrće, naziv sorte i godinu sadnje, pa dodaj slike i opis.':'';$('add2').hidden=!!items.length||!assets}
 }
 
 function one(){
