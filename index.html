@@ -190,6 +190,7 @@ window.nazad=()=>{
   for(const i of['prijava','ask'])if($(i).open){$(i).close();return true}
   if($('dlg').open){$('cancel').click();return true}
   if(/^#[vp]-/.test(location.hash)){location.hash=/^#v-/.test(location.hash)&&document.querySelector('#one .two')&&$('one').dataset.nazad||'#sve';return true}
+  if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'));return true}
   return false;
 };
 }
@@ -223,17 +224,17 @@ header{background:var(--leaf);color:#f3f9e6;overflow:hidden}
 #vrste{display:flex;flex-wrap:wrap;gap:0 6px;padding-inline:calc(max(16px,3vw) - 12px)}
 #vrste a{color:#f8f1e2;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 12px;border-bottom:4px solid transparent;border-top:4px solid transparent}
 #vrste a:hover{text-decoration:underline;text-underline-offset:4px}#vrste a[aria-current]{border-bottom-color:#f0a51c}#vrste a:focus-visible{outline-color:#f8f1e2;outline-offset:-4px}
-@media(max-width:700px){.bed{height:62px}.bed svg{width:68px;height:68px}}
+.top .act{flex-wrap:nowrap;align-items:center}#q{width:300px;border-color:transparent}#q:focus-visible{outline-color:#f0a51c}#add{flex:none}
+@media(max-width:700px){.top .act{width:100%}#q{width:auto;flex:1}.bed{height:62px}.bed svg{width:68px;height:68px}}
 </style>
 <header>
-<div class="in top"><div><h1><a href="#sve">Lipovačka Bašta</a></h1></div><div class="act"><button id="add" class="main" hidden>Dodaj sortu</button></div></div>
+<div class="in top"><div><h1><a href="#sve">Lipovačka Bašta</a></h1></div><div class="act"><input id="q" type="search" placeholder="Traži sortu" aria-label="Pretraga" hidden><button id="add" class="main" hidden>Dodaj sortu</button></div></div>
 <div class="in bed" id="bed" aria-hidden="true"></div>
 <nav class="soil" aria-label="Vrste povrća"><div class="in" id="vrste"></div></nav>
 </header>
 
 <style>
 #note{background:var(--pale);padding-block:12px}#note p{margin:0}
-#tools{padding-top:22px;max-width:460px}
 .vg{font-size:34px;margin:26px 0 0;padding-bottom:10px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:12px}.vg svg{width:46px;height:46px;flex:none}
 .yr{font:700 20px/1.3 Figtree,system-ui,sans-serif;color:var(--soft);margin:22px 0 10px}#grid>.g{margin-top:22px}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px}#grid{padding-bottom:56px}
@@ -251,9 +252,6 @@ header{background:var(--leaf);color:#f3f9e6;overflow:hidden}
 <div id="note" role="status" hidden><div class="in"><p id="notet"></p></div></div>
 <main>
 <section id="list" class="in">
-  <div id="tools" hidden>
-    <input id="q" type="search" placeholder="Traži sortu" aria-label="Pretraga">
-  </div>
   <div id="grid"></div>
   <div id="empty"><svg aria-hidden="true"><use href="#klica"/></svg><h2 id="et">Učitavam baštu…</h2><p id="ep"></p><button id="add2" class="main" hidden>Dodaj prvu sortu</button></div>
 </section>
@@ -340,7 +338,7 @@ function list(){
   cur=/^#p-([\w-]+)$/.exec(location.hash)?.[1]||'';
   if(cur&&ready&&!items.some(v=>slug(v.veg)===cur))cur='';
   const q=cur?'':fold($('q').value.trim()),name=(a,b)=>String(a||'').localeCompare(String(b||''),'sr-Latn');
-  $('tools').hidden=!items.length||!!cur;
+  $('q').hidden=!items.length;
   const r=items.filter(v=>cur?slug(v.veg)===cur:!q||fold([v.veg,v.name,v.sort,v.notes,v.year].join(' ')).includes(q)).sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)||(b.year||0)-(a.year||0)||name(a.name,b.name));
   const tile=(href,p,ic,n,h,t)=>`<a class="card" href="#${E(href)}"><div class="pic">${aid(p)?`<img src="${aid(p)}" alt="" loading="lazy">`:svg(ic)}${n>1?`<b>${pl(n,'slika','slike','slika')}</b>`:''}</div><div class="t"><h3>${E(h)}</h3>${t?`<p>${E(t)}</p>`:''}</div></a>`;
   const sort=(v,t)=>tile('v-'+v.id,photos(v)[0],v.veg||v.name,photos(v).length,v.name,t);
@@ -428,7 +426,8 @@ const cancel=()=>{if($('save').textContent!='Sačuvaj')return;if(draft)drop(draf
 $('cancel').onclick=cancel;$('dlg').addEventListener('cancel',e=>{e.preventDefault();cancel()});
 
 $('add').onclick=$('add2').onclick=()=>open();
-$('q').oninput=()=>{list();keep()};
+$('q').oninput=()=>{keep();if(/^#[vp]-/.test(location.hash))location.hash='sve';else list()};
+document.querySelector('header').addEventListener('click',e=>{if(e.target.closest('a')&&$('q').value){$('q').value='';list();keep()}});
 let del=null;
 const slide=n=>{const g=$('gal');g?.scrollBy({left:n*g.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 $('one').onclick=e=>{
