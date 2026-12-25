@@ -215,13 +215,16 @@ header{background:var(--leaf);color:#f3f9e6;overflow:hidden}
 .top h1{font-size:clamp(34px,6vw,52px)}.top h1 a{color:inherit;text-decoration:none}
 .bed{display:flex;gap:clamp(14px,3vw,38px);height:84px;margin-top:18px;overflow:hidden;justify-content:space-between}
 .bed svg{flex:none;width:92px;height:92px}.bed svg:nth-child(even){margin-top:16px}.bed svg:nth-child(3n){margin-top:7px}
-.soil{height:22px;background:var(--soil);position:relative}
+.soil{min-height:22px;background:var(--soil);position:relative}
+#vrste{display:flex;flex-wrap:wrap;gap:0 6px;padding-inline:calc(max(16px,3vw) - 12px)}
+#vrste a{color:#f8f1e2;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 12px;border-bottom:4px solid transparent;border-top:4px solid transparent}
+#vrste a:hover{text-decoration:underline;text-underline-offset:4px}#vrste a[aria-current]{border-bottom-color:#f0a51c}#vrste a:focus-visible{outline-color:#f8f1e2;outline-offset:-4px}
 @media(max-width:700px){.bed{height:62px}.bed svg{width:68px;height:68px}}
 </style>
 <header>
 <div class="in top"><div><h1><a href="#sve">Lipovačka Bašta</a></h1></div><div class="act"><button id="add" class="main" hidden>Dodaj sortu</button></div></div>
 <div class="in bed" id="bed" aria-hidden="true"></div>
-<div class="soil"></div>
+<nav class="soil" aria-label="Vrste povrća"><div class="in" id="vrste"></div></nav>
 </header>
 
 <style>
@@ -328,7 +331,7 @@ const say=t=>{$('notet').textContent=t||'';$('note').hidden=!t};
 
 const VEG=['Paradajz','Paprika','Krastavac','Tikvice','Bundeva','Šargarepa','Crni luk','Beli luk','Krompir','Patlidžan','Pasulj','Boranija','Grašak','Zelena salata','Kupus','Spanać','Blitva','Cvekla','Rotkvice'];
 const slug=n=>fold(n).trim().replace(/[^a-z0-9]/g,c=>c==' '?'-':'_'+c.charCodeAt(0).toString(36))||'nerazvrstano';
-let cur='';
+let cur='',navs='';
 const yrs=v=>v.year?v.year+'.':'Bez godine';
 function list(){
   cur=/^#p-([\w-]+)$/.exec(location.hash)?.[1]||'';
@@ -344,6 +347,9 @@ function list(){
   else if(q&&r.length)h=`<div class="g">${r.map(v=>sort(v,[v.veg,yrs(v)].filter(Boolean).join(', '))).join('')}</div>`;
   else if(r.length)h=`<div class="g">${by2(r,v=>slug(v.veg)).map(([k,a])=>tile('p-'+k,a.map(v=>photos(v)[0]).find(Boolean),a[0].veg||'',0,a[0].veg||'Nerazvrstano',pl(a.length,'sorta','sorte','sorti'))).join('')}</div>`;
   $('grid').innerHTML=h;
+  const na=/^#v-/.test(location.hash)?by(location.hash.slice(3)):null,akt=na?slug(na.veg):cur;
+  const nav=by2([...items].sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)),v=>slug(v.veg)).map(([k,a])=>`<a href="#p-${E(k)}"${k===akt?' aria-current="true"':''}>${E(a[0].veg||'Nerazvrstano')}</a>`).join('');
+  if(nav!==navs)$('vrste').innerHTML=navs=nav;
   $('names').innerHTML=[...new Map([...VEG,...items.map(v=>v.veg).filter(Boolean)].map(n=>[fold(n),n])).values()].map(n=>`<option value="${E(n)}">`).join('');
   $('empty').hidden=!!r.length;
   if(ready){$('et').textContent=items.length?'Nema takve sorte':'Bašta je još prazna';$('ep').textContent=items.length?'Probaj drugu reč.':assets?'Upiši povrće, naziv sorte i godinu sadnje, pa dodaj slike i opis.':'';$('add2').hidden=!!items.length||!assets}
