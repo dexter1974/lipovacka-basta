@@ -189,8 +189,7 @@ addEventListener('DOMContentLoaded',async()=>{
 window.nazad=()=>{
   for(const i of['prijava','ask'])if($(i).open){$(i).close();return true}
   if($('dlg').open){$('cancel').click();return true}
-  const l=document.querySelector(/^#v-/.test(location.hash)?'#one .back':/^#p-/.test(location.hash)?'#grid .back':'nista');
-  if(l){location.hash=l.getAttribute('href');return true}
+  if(/^#[vp]-/.test(location.hash)){location.hash=/^#v-/.test(location.hash)&&document.querySelector('#one .two')&&$('one').dataset.nazad||'#sve';return true}
   return false;
 };
 }
@@ -232,11 +231,10 @@ header{background:var(--leaf);color:#f3f9e6;overflow:hidden}
 <style>
 #note{background:var(--pale);padding-block:12px}#note p{margin:0}
 #tools{padding-top:22px;max-width:460px}
-.vg{font-size:34px;margin:6px 0 0;padding-bottom:10px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:12px}.vg svg{width:46px;height:46px;flex:none}
+.vg{font-size:34px;margin:26px 0 0;padding-bottom:10px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:12px}.vg svg{width:46px;height:46px;flex:none}
 .yr{font:700 20px/1.3 Figtree,system-ui,sans-serif;color:var(--soft);margin:22px 0 10px}#grid>.g{margin-top:22px}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px}#grid{padding-bottom:56px}
 .card{display:flex;flex-direction:column;background:var(--pale);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
-.back{color:inherit;display:inline-flex;min-height:44px;align-items:center;margin-top:12px}
 .card:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .pic{aspect-ratio:4/3;background:light-dark(#c9e2a6,#28472f);display:grid;place-items:center;overflow:hidden;position:relative}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}.pic svg{width:56%;height:78%}
@@ -345,7 +343,7 @@ function list(){
   const sort=(v,t)=>tile('v-'+v.id,photos(v)[0],v.veg||v.name,photos(v).length,v.name,t);
   const by2=(a,f)=>{const m=new Map();for(const v of a){const k=f(v);m.has(k)||m.set(k,[]);m.get(k).push(v)}return[...m]};
   let h='';
-  if(cur&&r.length){const l=r[0].veg||'Nerazvrstano';h=`<a class="back" href="#sve">Nazad na sve povrće</a><h2 class="vg">${svg(l)}${E(l)}</h2>`+by2(r,yrs).map(([y,a])=>`<h3 class="yr">${E(y)}</h3><div class="g">${a.map(v=>sort(v,'')).join('')}</div>`).join('')}
+  if(cur&&r.length){const l=r[0].veg||'Nerazvrstano';h=`<h2 class="vg">${svg(l)}${E(l)}</h2>`+by2(r,yrs).map(([y,a])=>`<h3 class="yr">${E(y)}</h3><div class="g">${a.map(v=>sort(v,'')).join('')}</div>`).join('')}
   else if(q&&r.length)h=`<div class="g">${r.map(v=>sort(v,[v.veg,yrs(v)].filter(Boolean).join(', '))).join('')}</div>`;
   else if(r.length)h=`<div class="g">${by2(r,v=>slug(v.veg)).map(([k,a])=>tile('p-'+k,a.map(v=>photos(v)[0]).find(Boolean),a[0].veg||'',0,a[0].veg||'Nerazvrstano',pl(a.length,'sorta','sorte','sorti'))).join('')}</div>`;
   $('grid').innerHTML=h;
@@ -361,10 +359,11 @@ function one(){
   const m=/^#v-([\w-]+)$/.exec(location.hash),id=m?.[1],v=id&&by(id);
   $('one').hidden=!id;$('list').hidden=!!id;
   if(!id){shown='';return}
-  if(!v){shown='';$('one').innerHTML=`<a class="back" href="#sve">Nazad na sve povrće</a><h2>${ready?'Ova sorta više ne postoji':'Učitavam…'}</h2>`;return}
+  if(!v){shown='';$('one').innerHTML=`<h2>${ready?'Ova sorta više ne postoji':'Učitavam…'}</h2>`;return}
+  $('one').dataset.nazad='#p-'+slug(v.veg);
   const key=JSON.stringify([v,!!assets]);if(key===shown)return;shown=key;
   const p=photos(v);
-  $('one').innerHTML=`<a class="back" href="#p-${E(slug(v.veg))}">Nazad na: ${E(v.veg||'Nerazvrstano')}</a><div class="two"><div>
+  $('one').innerHTML=`<div class="two"><div>
   <div class="gal" id="gal" tabindex="0" aria-label="Slike">${p.length?p.map(x=>`<figure><img src="${aid(x)}" alt="${E(v.name)}">${x.cap?`<figcaption>${E(x.cap)}</figcaption>`:''}</figure>`).join(''):`<figure class="no">${svg(v.veg||v.name)}</figure>`}</div>
   ${p.length>1?`<div class="nav"><button data-a="prev">Prethodna</button><span>${pl(p.length,'slika','slike','slika')}</span><button data-a="next">Sledeća</button></div>`:''}</div>
   <div><h2>${E(v.name)}</h2><p class="sub">${E([v.veg,v.year?'godina sadnje '+v.year+'.':''].filter(Boolean).join(', '))}</p>
