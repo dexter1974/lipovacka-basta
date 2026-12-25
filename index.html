@@ -329,7 +329,7 @@ const col='povrce',F=['veg','name','year','notes'];
 const by=id=>items.find(x=>x.id===id),photos=v=>Array.isArray(v?.photos)?v.photos:[];
 const say=t=>{$('notet').textContent=t||'';$('note').hidden=!t};
 
-const VEG=['Paradajz','Paprika','Krastavac','Tikvice','Bundeva','Šargarepa','Crni luk','Beli luk','Krompir','Patlidžan','Pasulj','Boranija','Grašak','Zelena salata','Kupus','Spanać','Blitva','Cvekla','Rotkvice'];
+const VEG=['Paradajz','Paprika','Krastavac','Tikvice','Bundeva','Šargarepa','Crni luk','Beli luk','Krompir','Patlidžan','Pasulj','Boranija','Grašak','Salata','Kupus','Spanać','Blitva','Cvekla','Rotkvice'];
 const slug=n=>fold(n).trim().replace(/[^a-z0-9]/g,c=>c==' '?'-':'_'+c.charCodeAt(0).toString(36))||'nerazvrstano';
 let cur='',navs='';
 const yrs=v=>v.year?v.year+'.':'Bez godine';
@@ -343,7 +343,7 @@ function list(){
   const sort=(v,t)=>tile('v-'+v.id,photos(v)[0],v.veg||v.name,photos(v).length,v.name,t);
   const by2=(a,f)=>{const m=new Map();for(const v of a){const k=f(v);m.has(k)||m.set(k,[]);m.get(k).push(v)}return[...m]};
   let h='';
-  if(cur&&r.length){const l=r[0].veg||'Nerazvrstano';h=`<a class="back" href="#sve">Nazad na sve povrće</a><h2 class="vg">${svg(l)}${E(l)}</h2>`+by2(r,yrs).map(([y,a])=>`<h3 class="yr">${E(y)}</h3><div class="g">${a.map(v=>sort(v,v.notes)).join('')}</div>`).join('')}
+  if(cur&&r.length){const l=r[0].veg||'Nerazvrstano';h=`<a class="back" href="#sve">Nazad na sve povrće</a><h2 class="vg">${svg(l)}${E(l)}</h2>`+by2(r,yrs).map(([y,a])=>`<h3 class="yr">${E(y)}</h3><div class="g">${a.map(v=>sort(v,'')).join('')}</div>`).join('')}
   else if(q&&r.length)h=`<div class="g">${r.map(v=>sort(v,[v.veg,yrs(v)].filter(Boolean).join(', '))).join('')}</div>`;
   else if(r.length)h=`<div class="g">${by2(r,v=>slug(v.veg)).map(([k,a])=>tile('p-'+k,a.map(v=>photos(v)[0]).find(Boolean),a[0].veg||'',0,a[0].veg||'Nerazvrstano',pl(a.length,'sorta','sorte','sorti'))).join('')}</div>`;
   $('grid').innerHTML=h;
