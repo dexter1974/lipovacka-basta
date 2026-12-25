@@ -348,7 +348,7 @@ function list(){
   else if(r.length)h=`<div class="g">${by2(r,v=>slug(v.veg)).map(([k,a])=>tile('p-'+k,a.map(v=>photos(v)[0]).find(Boolean),a[0].veg||'',0,a[0].veg||'Nerazvrstano',pl(a.length,'sorta','sorte','sorti'))).join('')}</div>`;
   $('grid').innerHTML=h;
   const na=/^#v-/.test(location.hash)?by(location.hash.slice(3)):null,akt=na?slug(na.veg):cur;
-  const nav=by2([...items].sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)),v=>slug(v.veg)).map(([k,a])=>`<a href="#p-${E(k)}"${k===akt?' aria-current="true"':''}>${E(a[0].veg||'Nerazvrstano')}</a>`).join('');
+  const nav=`<a href="#sve"${!na&&!cur?' aria-current="true"':''}>Početna</a>`+by2([...items].sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)),v=>slug(v.veg)).map(([k,a])=>`<a href="#p-${E(k)}"${k===akt?' aria-current="true"':''}>${E(a[0].veg||'Nerazvrstano')}</a>`).join('');
   if(nav!==navs)$('vrste').innerHTML=navs=nav;
   $('names').innerHTML=[...new Map([...VEG,...items.map(v=>v.veg).filter(Boolean)].map(n=>[fold(n),n])).values()].map(n=>`<option value="${E(n)}">`).join('');
   $('empty').hidden=!!r.length;
