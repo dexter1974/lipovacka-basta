@@ -466,16 +466,20 @@ $('cancel').onclick=cancel;$('dlg').addEventListener('cancel',e=>{e.preventDefau
 $('add').onclick=$('add2').onclick=()=>open();
 $('q').oninput=()=>{keep();if(/^#([vp]-|kontakt|povrce)/.test(location.hash))location.hash='sve';else list()};
 /* meni na braon traci: mis ga otvara prelaskom; klik i dodir otvaraju stranu */
-let zat=0,cuti=false;
+const PAUZA=350; // ms pre otvaranja menija i podmenija
+let zat=0,otv=0,cuti=false;
 const polozaj=(el,m)=>{m.style.left=0;m.style.left=Math.min(0,document.documentElement.clientWidth-8-m.getBoundingClientRect().right)+'px'};
 function stavi(sel,b){for(const x of document.querySelectorAll(sel)){const o=x===b,m=x.children[1];if(!m||x.classList.contains('on')===o)continue;x.classList.toggle('on',o);m.hidden=!o;if(o)polozaj(x,m)}}
-const zatvori=()=>{clearTimeout(zat);stavi('.x');stavi('.pod')};
+const zatvori=()=>{clearTimeout(zat);clearTimeout(otv);stavi('.x');stavi('.pod')};
 $('vrste').addEventListener('pointerover',e=>{
-  if(e.pointerType!='mouse')return;const b=e.target.closest('.pod');
+  if(e.pointerType!='mouse')return;const b=e.target.closest('.pod'),x=e.target.closest('.x');clearTimeout(otv);
   if(!b){cuti=false;clearTimeout(zat);zat=setTimeout(zatvori,300);return}
-  if(cuti)return;clearTimeout(zat);stavi('.pod',b);stavi('.x',e.target.closest('.x'));
+  if(cuti)return;clearTimeout(zat);
+  if(!b.classList.contains('on')){otv=setTimeout(()=>stavi('.pod',b),PAUZA);return}
+  if(x?.classList.contains('on'))return;
+  stavi('.x');if(x)otv=setTimeout(()=>stavi('.x',x),PAUZA);
 });
-$('vrste').addEventListener('pointerleave',()=>{cuti=false;clearTimeout(zat);zat=setTimeout(zatvori,300)});
+$('vrste').addEventListener('pointerleave',()=>{cuti=false;clearTimeout(zat);clearTimeout(otv);zat=setTimeout(zatvori,300)});
 $('vrste').addEventListener('click',e=>{if(e.target.closest('a')){cuti=!!e.target.closest('.pod');zatvori()}});
 $('vrste').addEventListener('keydown',e=>{if(e.key!='ArrowDown')return;const x=e.target.closest('.x')||e.target.closest('.pod');if(!x?.children[1])return;e.preventDefault();stavi(x.className.startsWith('x')?'.x':'.pod',x);x.children[1].querySelector('a').focus()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')zatvori()});
