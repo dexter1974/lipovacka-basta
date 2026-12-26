@@ -227,9 +227,9 @@ header{background:var(--leaf);color:#f3f9e6;position:relative;z-index:5}
 #vrste>a,.pod>button{color:#f8f1e2;background:none;border:0;border-radius:0;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 16px}
 .pod{position:relative}.pod>button{gap:8px}.pod>button::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-bottom:-5px}
 .meni{position:absolute;top:100%;left:0;z-index:9;width:min(640px,calc(100vw - 16px));max-height:min(70vh,620px);overflow-y:auto;background:var(--bg);border-radius:0 0 10px 10px;box-shadow:0 10px 28px #0006;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;gap:0 8px}
-.meni a,.meni>button{border:0;background:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 12px;border-radius:6px;color:var(--ink);font-weight:600;text-decoration:none;line-height:1.25;overflow-wrap:anywhere;text-align:left}.meni span{font-weight:400;font-size:15px;opacity:.75;margin-left:auto}
+.meni a,.meni>button{border:0;background:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 12px;border-radius:6px;color:var(--ink);font-weight:600;text-decoration:none;line-height:1.25;overflow-wrap:anywhere;text-align:left}
 .meni>button::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-bottom:-5px}.meni>button[aria-expanded=true]::after{transform:rotate(180deg);margin:-5px 0 0}
-.pg{grid-column:1/-1;background:var(--pale);border-radius:8px;padding:6px;margin:4px 0;display:flex;flex-wrap:wrap;gap:4px}.pg a{width:auto;font-weight:400}.pg span{margin:0}
+.pg{grid-column:1/-1;background:var(--pale);border-radius:8px;padding:6px;margin:4px 0;display:flex;flex-wrap:wrap;gap:4px}.pg a{width:auto;font-weight:400}
 #vrste>a[aria-current],.pod>button[aria-current],.pod>button[aria-expanded=true],.meni a[aria-current],.meni>button[aria-current]{background:#f0a51c;color:#2a1608}
 @media(hover:hover){#vrste>a:hover,.pod>button:hover,.meni a:hover,.meni>button:hover{background:#f0a51c;color:#2a1608}}
 #vrste>a:focus-visible,.pod>button:focus-visible{outline-color:#f8f1e2;outline-offset:-4px}.meni a:focus-visible,.meni>button:focus-visible{outline-offset:-3px}
@@ -372,8 +372,8 @@ function list(){
   const na=/^#v-/.test(location.hash)?by(location.hash.slice(3)):null,akt=na?slug(na.veg):cur;
   const uk=location.hash=='#kontakt',C=x=>x?' aria-current="true"':'',ag=na?uG(na):curG;
   const veze=by2([...items].sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)),v=>slug(v.veg)).map(([k,a])=>{
-    const l=E(a[0].veg||'Nerazvrstano')+`<span>${a.length}</span>`,gr=by2(a.filter(v=>v.grp),uG).sort((x,y)=>name(x[1][0].grp,y[1][0].grp));
-    return gr.length?`<button type="button" aria-expanded="false" aria-controls="g-${E(k)}"${C(k===akt)}>${l}</button><div class="pg" id="g-${E(k)}" hidden><a href="#p-${E(k)}"${C(k===akt&&!ag)}>Sve sorte</a>${gr.map(([g,x])=>`<a href="#p-${E(k)}.${E(g)}"${C(k===akt&&g===ag)}>${E(x[0].grp)}<span>${x.length}</span></a>`).join('')}</div>`:`<a href="#p-${E(k)}"${C(k===akt)}>${l}</a>`}).join('');
+    const l=E(a[0].veg||'Nerazvrstano'),gr=by2(a.filter(v=>v.grp),uG).sort((x,y)=>name(x[1][0].grp,y[1][0].grp));
+    return gr.length?`<button type="button" aria-expanded="false" aria-controls="g-${E(k)}"${C(k===akt)}>${l}</button><div class="pg" id="g-${E(k)}" hidden>${gr.map(([g,x])=>`<a href="#p-${E(k)}.${E(g)}"${C(k===akt&&g===ag)}>${E(x[0].grp)}</a>`).join('')}</div>`:`<a href="#p-${E(k)}"${C(k===akt)}>${l}</a>`}).join('');
   const nav=`<a href="#sve"${C(!na&&!cur&&!uk)}>Početna</a>`+(veze?`<div class="pod"><button type="button" aria-expanded="false" aria-controls="m-povrce"${C(na||cur)}>Povrće</button><div class="meni" id="m-povrce" hidden>${veze}</div></div>`:'')+`<a href="#kontakt"${C(uk)}>Kontakt</a>`;
   if(nav!==navs)$('vrste').innerHTML=navs=nav;
   $('names').innerHTML=[...new Map([...VEG,...items.map(v=>v.veg).filter(Boolean)].map(n=>[fold(n),n])).values()].map(n=>`<option value="${E(n)}">`).join('');
