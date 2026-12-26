@@ -187,11 +187,10 @@ addEventListener('DOMContentLoaded',async()=>{
   await prikazi();if(await gost)$('kasnije').textContent='Otkaži';else if(!await L.meta('ses')){gotovo=true;udji()}uskladi();
 });
 window.nazad=()=>{
-  const pm=document.querySelector('.pod>[aria-expanded=true]');if(pm){pm.click();return true}
   for(const i of['prijava','ask','kdlg'])if($(i).open){$(i).close();return true}
   if($('dlg').open){$('cancel').click();return true}
-  if(location.hash=='#kontakt'){location.hash='#sve';return true}
-  if(/^#[vp]-/.test(location.hash)){location.hash=/^#v-/.test(location.hash)&&document.querySelector('#one .two')&&$('one').dataset.nazad||'#sve';return true}
+  if(/^#(kontakt|povrce)$/.test(location.hash)){location.hash='#sve';return true}
+  if(/^#[vp]-/.test(location.hash)){location.hash=/^#v-/.test(location.hash)&&document.querySelector('#one .two')&&$('one').dataset.nazad||location.hash.replace(/^#v-.*/,'').match(/^(#p-.*)\./)?.[1]||'#povrce';return true}
   if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'));return true}
   return false;
 };
@@ -224,15 +223,15 @@ header{background:var(--leaf);color:#f3f9e6;position:relative;z-index:5}
 .bed svg{flex:none;width:92px;height:92px}.bed svg:nth-child(even){margin-top:16px}.bed svg:nth-child(3n){margin-top:7px}
 .soil{min-height:22px;background:var(--soil);position:relative}
 #vrste{display:flex;flex-wrap:wrap;gap:0 6px;padding-inline:calc(max(16px,3vw) - 12px)}
-#vrste>a,.pod>button{color:#f8f1e2;background:none;border:0;border-radius:0;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 16px}
-.pod{position:relative}.pod>button{gap:8px}.pod>button::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-bottom:-5px}
-.meni{position:absolute;top:100%;left:0;z-index:9;width:min(640px,calc(100vw - 16px));max-height:min(70vh,620px);overflow-y:auto;background:var(--bg);border-radius:0 0 10px 10px;box-shadow:0 10px 28px #0006;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;gap:0 8px}
-.meni a,.meni>button{border:0;background:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 12px;border-radius:6px;color:var(--ink);font-weight:600;text-decoration:none;line-height:1.25;overflow-wrap:anywhere;text-align:left}
-.meni>button::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-bottom:-5px}.meni>button[aria-expanded=true]::after{transform:rotate(180deg);margin:-5px 0 0}
-.pg{grid-column:1/-1;background:var(--pale);border-radius:8px;padding:6px;margin:4px 0;display:flex;flex-wrap:wrap;gap:4px}.pg a{width:auto;font-weight:400}
-#vrste>a[aria-current],.pod>button[aria-current],.pod>button[aria-expanded=true],.meni a[aria-current],.meni>button[aria-current]{background:#f0a51c;color:#2a1608}
-@media(hover:hover){#vrste>a:hover,.pod>button:hover,.meni a:hover,.meni>button:hover{background:#f0a51c;color:#2a1608}}
-#vrste>a:focus-visible,.pod>button:focus-visible{outline-color:#f8f1e2;outline-offset:-4px}.meni a:focus-visible,.meni>button:focus-visible{outline-offset:-3px}
+#vrste>a,.pod>a{color:#f8f1e2;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 16px}
+.pod{position:relative}.pod>a{gap:8px}
+.meni{position:absolute;top:100%;left:0;z-index:9;width:min(640px,calc(100vw - 16px));background:var(--bg);border-radius:0 0 10px 10px;box-shadow:0 10px 28px #0006;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}
+.x{position:relative}.meni a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 12px;border-radius:6px;color:var(--ink);font-weight:600;text-decoration:none;line-height:1.25;overflow-wrap:anywhere}
+@media(hover:hover){.pod>a::after,.x>a::after{content:"";flex:none;border:5px solid transparent;border-top-color:currentColor;margin-bottom:-5px}}
+.pg{position:absolute;top:100%;left:0;z-index:10;min-width:100%;width:max-content;max-width:280px;background:light-dark(#e6f2d3,#1a3023);border-radius:0 0 8px 8px;box-shadow:0 8px 20px #0005;padding:6px}.pg a{font-weight:400}
+#vrste>a[aria-current],.pod>a[aria-current],.pod.on>a,.meni a[aria-current],.x.on>a{background:#f0a51c;color:#2a1608}
+@media(hover:hover){#vrste>a:hover,.pod>a:hover,.meni a:hover{background:#f0a51c;color:#2a1608}}
+#vrste>a:focus-visible,.pod>a:focus-visible{outline-color:#f8f1e2;outline-offset:-4px}.meni a:focus-visible{outline-offset:-3px}
 @media(max-width:560px){.meni{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .top .act{flex-wrap:nowrap;align-items:center}#q{width:300px;border-color:transparent}#q:focus-visible{outline-color:#f0a51c}#add{flex:none}
 @media(max-width:700px){.top .act{width:100%}#q{width:auto;flex:1}.bed{height:62px}.bed svg{width:68px;height:68px}}
@@ -246,6 +245,8 @@ header{background:var(--leaf);color:#f3f9e6;position:relative;z-index:5}
 <style>
 #note{background:var(--pale);padding-block:12px}#note p{margin:0}
 .vg{font-size:34px;margin:26px 0 0;padding-bottom:10px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:12px}.vg svg{width:46px;height:46px;flex:none}
+.pgs{display:none;flex-wrap:wrap;gap:10px;margin-top:16px}@media(hover:none){.pgs{display:flex}}
+.dobro{padding-block:clamp(30px,7vw,80px) 30px;max-width:620px}.dobro h2{font-size:clamp(32px,6vw,52px)}.dobro p{font-size:18px;color:var(--soft);margin:14px 0 22px}
 .yr{font:700 20px/1.3 Figtree,system-ui,sans-serif;color:var(--soft);margin:22px 0 10px}#grid>.g{margin-top:22px}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px}#grid{padding-bottom:56px}
 .card{display:flex;flex-direction:column;background:var(--pale);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
@@ -357,7 +358,7 @@ const yrs=v=>v.year?v.year+'.':'Bez godine';
 function list(){
   [,cur='',curG='']=/^#p-([\w-]+)(?:\.([\w-]+))?$/.exec(location.hash)||[];
   if(cur&&ready&&!items.some(v=>slug(v.veg)===cur))cur='';
-  const uG=v=>v.grp?slug(v.grp):'';if(curG&&ready&&!items.some(v=>slug(v.veg)===cur&&uG(v)===curG))curG='';
+  const up=/^#(povrce$|p-)/.test(location.hash),uG=v=>v.grp?slug(v.grp):'';if(curG&&ready&&!items.some(v=>slug(v.veg)===cur&&uG(v)===curG))curG='';
   const q=cur?'':fold($('q').value.trim()),name=(a,b)=>String(a||'').localeCompare(String(b||''),'sr-Latn');
   $('q').hidden=!items.length;
   const r=items.filter(v=>cur?slug(v.veg)===cur&&(!curG||uG(v)===curG):!q||fold([v.veg,v.grp,v.name,v.sort,v.notes,v.year].join(' ')).includes(q)).sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)||(b.year||0)-(a.year||0)||name(a.name,b.name));
@@ -365,19 +366,20 @@ function list(){
   const sort=(v,t)=>tile('v-'+v.id,photos(v)[0],v.veg||v.name,photos(v).length,v.name,t);
   const by2=(a,f)=>{const m=new Map();for(const v of a){const k=f(v);m.has(k)||m.set(k,[]);m.get(k).push(v)}return[...m]};
   let h='';
-  if(cur&&r.length){const l=r[0].veg||'Nerazvrstano';h=`<h2 class="vg">${svg(l)}<span>${E(curG?l+': '+r[0].grp:l)}</span></h2>`+by2(r,yrs).map(([y,a])=>`<h3 class="yr">${E(y)}</h3><div class="g">${a.map(v=>sort(v,'')).join('')}</div>`).join('')}
+  if(cur&&r.length){const l=r[0].veg||'Nerazvrstano';h=`<h2 class="vg">${svg(l)}<span>${E(curG?l+': '+r[0].grp:l)}</span></h2>${curG?'':(z=>z.length?`<div class="pgs">${z.map(([g,x])=>`<a class="btn" href="#p-${E(cur)}.${E(g)}">${E(x[0].grp)}</a>`).join('')}</div>`:'')(by2(r.filter(v=>v.grp),uG))}`+by2(r,yrs).map(([y,a])=>`<h3 class="yr">${E(y)}</h3><div class="g">${a.map(v=>sort(v,'')).join('')}</div>`).join('')}
   else if(q&&r.length)h=`<div class="g">${r.map(v=>sort(v,[v.veg,yrs(v)].filter(Boolean).join(', '))).join('')}</div>`;
+  else if(!up&&!q&&!(ready&&!items.length))h=`<div class="dobro"><h2>Dobro došli</h2><p>Ovde su sorte povrća koje gajim u svojoj bašti, sa slikama i opisom.</p><a class="btn main" href="#povrce">Pogledaj povrće</a></div>`;
   else if(r.length)h=`<div class="g">${by2(r,v=>slug(v.veg)).map(([k,a])=>tile('p-'+k,a.map(v=>photos(v)[0]).find(Boolean),a[0].veg||'',0,a[0].veg||'Nerazvrstano',pl(a.length,'sorta','sorte','sorti'))).join('')}</div>`;
   $('grid').innerHTML=h;
   const na=/^#v-/.test(location.hash)?by(location.hash.slice(3)):null,akt=na?slug(na.veg):cur;
   const uk=location.hash=='#kontakt',C=x=>x?' aria-current="true"':'',ag=na?uG(na):curG;
   const veze=by2([...items].sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)),v=>slug(v.veg)).map(([k,a])=>{
     const l=E(a[0].veg||'Nerazvrstano'),gr=by2(a.filter(v=>v.grp),uG).sort((x,y)=>name(x[1][0].grp,y[1][0].grp));
-    return gr.length?`<button type="button" aria-expanded="false" aria-controls="g-${E(k)}"${C(k===akt)}>${l}</button><div class="pg" id="g-${E(k)}" hidden>${gr.map(([g,x])=>`<a href="#p-${E(k)}.${E(g)}"${C(k===akt&&g===ag)}>${E(x[0].grp)}</a>`).join('')}</div>`:`<a href="#p-${E(k)}"${C(k===akt)}>${l}</a>`}).join('');
-  const nav=`<a href="#sve"${C(!na&&!cur&&!uk)}>Početna</a>`+(veze?`<div class="pod"><button type="button" aria-expanded="false" aria-controls="m-povrce"${C(na||cur)}>Povrće</button><div class="meni" id="m-povrce" hidden>${veze}</div></div>`:'')+`<a href="#kontakt"${C(uk)}>Kontakt</a>`;
+    return gr.length?`<div class="x"><a href="#p-${E(k)}"${C(k===akt)}>${l}</a><div class="pg" hidden>${gr.map(([g,x])=>`<a href="#p-${E(k)}.${E(g)}"${C(k===akt&&g===ag)}>${E(x[0].grp)}</a>`).join('')}</div></div>`:`<a href="#p-${E(k)}"${C(k===akt)}>${l}</a>`}).join('');
+  const nav=`<a href="#sve"${C(!na&&!up&&!uk)}>Početna</a><div class="pod"><a href="#povrce"${C(na||up)}>Povrće</a>${veze?`<div class="meni" hidden>${veze}</div>`:''}</div><a href="#kontakt"${C(uk)}>Kontakt</a>`;
   if(nav!==navs)$('vrste').innerHTML=navs=nav;
   $('names').innerHTML=[...new Map([...VEG,...items.map(v=>v.veg).filter(Boolean)].map(n=>[fold(n),n])).values()].map(n=>`<option value="${E(n)}">`).join('');
-  $('empty').hidden=!!r.length;
+  $('empty').hidden=!!h;
   if(ready){$('et').textContent=items.length?'Nema takve sorte':'Bašta je još prazna';$('ep').textContent=items.length?'Probaj drugu reč.':assets?'Upiši povrće, naziv sorte i godinu sadnje, pa dodaj slike i opis.':'';$('add2').hidden=!!items.length||!assets}
 }
 
@@ -463,15 +465,21 @@ const cancel=()=>{if($('save').textContent!='Sačuvaj')return;if(draft)drop(draf
 $('cancel').onclick=cancel;$('dlg').addEventListener('cancel',e=>{e.preventDefault();cancel()});
 
 $('add').onclick=$('add2').onclick=()=>open();
-$('q').oninput=()=>{keep();if(/^#([vp]-|kontakt)/.test(location.hash))location.hash='sve';else list()};
-function pod(b){for(const x of document.querySelectorAll('.meni>button')){const o=x===b&&x.getAttribute('aria-expanded')!='true';x.setAttribute('aria-expanded',o);x.nextElementSibling.hidden=!o;if(o)x.nextElementSibling.scrollIntoView({block:'nearest'})}}
-function meni(b){
-  pod();
-  for(const x of document.querySelectorAll('.pod>button')){const o=x===b&&x.getAttribute('aria-expanded')!='true',m=x.nextElementSibling;x.setAttribute('aria-expanded',o);m.hidden=!o;
-    if(o){m.style.left=0;m.style.left=Math.min(0,document.documentElement.clientWidth-8-m.getBoundingClientRect().right)+'px'}}
-}
-document.addEventListener('click',e=>{const x=e.target.closest('.meni>button');x?pod(x):meni(e.target.closest('.pod>button'))});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){const b=document.querySelector('.pod>[aria-expanded=true]');if(b){meni();b.focus()}}});
+$('q').oninput=()=>{keep();if(/^#([vp]-|kontakt|povrce)/.test(location.hash))location.hash='sve';else list()};
+/* meni na braon traci: mis ga otvara prelaskom; klik i dodir otvaraju stranu */
+let zat=0,cuti=false;
+const polozaj=(el,m)=>{m.style.left=0;m.style.left=Math.min(0,document.documentElement.clientWidth-8-m.getBoundingClientRect().right)+'px'};
+function stavi(sel,b){for(const x of document.querySelectorAll(sel)){const o=x===b,m=x.children[1];if(!m||x.classList.contains('on')===o)continue;x.classList.toggle('on',o);m.hidden=!o;if(o)polozaj(x,m)}}
+const zatvori=()=>{clearTimeout(zat);stavi('.x');stavi('.pod')};
+$('vrste').addEventListener('pointerover',e=>{
+  if(e.pointerType!='mouse')return;const b=e.target.closest('.pod');
+  if(!b){cuti=false;clearTimeout(zat);zat=setTimeout(zatvori,300);return}
+  if(cuti)return;clearTimeout(zat);stavi('.pod',b);stavi('.x',e.target.closest('.x'));
+});
+$('vrste').addEventListener('pointerleave',()=>{cuti=false;clearTimeout(zat);zat=setTimeout(zatvori,300)});
+$('vrste').addEventListener('click',e=>{if(e.target.closest('a')){cuti=!!e.target.closest('.pod');zatvori()}});
+$('vrste').addEventListener('keydown',e=>{if(e.key!='ArrowDown')return;const x=e.target.closest('.x')||e.target.closest('.pod');if(!x?.children[1])return;e.preventDefault();stavi(x.className.startsWith('x')?'.x':'.pod',x);x.children[1].querySelector('a').focus()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')zatvori()});
 document.querySelector('header').addEventListener('click',e=>{if(e.target.closest('a')&&$('q').value){$('q').value='';list();keep()}});
 let del=null;
 const slide=n=>{const g=$('gal');g?.scrollBy({left:n*g.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
