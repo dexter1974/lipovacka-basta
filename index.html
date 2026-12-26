@@ -18,7 +18,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;margin:0;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
 .in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
 button,.btn{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 button:hover,.btn:hover{border-color:var(--ink)}button:disabled{opacity:.55;cursor:default}
@@ -237,6 +237,7 @@ header{background:var(--leaf);color:#f3f9e6;position:relative;z-index:5}
 #vrste>a[aria-current],.pod>a[aria-current],.pod.on>a,.meni a[aria-current],.x.on>a{background:#f0a51c;color:#2a1608}
 @media(hover:hover){#vrste>a:hover,.pod>a:hover,.meni a:hover{background:#f0a51c;color:#2a1608}}
 #vrste>a:focus-visible,.pod>a:focus-visible{outline-color:#f8f1e2;outline-offset:-4px}.meni a:focus-visible{outline-offset:-3px}
+@media(max-width:390px){#vrste{gap:0}#vrste>a,.pod>a{padding:0 12px}}
 @media(max-width:560px){.meni{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .top .act{flex-wrap:nowrap;align-items:center}#q{width:300px;border-color:transparent}#q:focus-visible{outline-color:#f0a51c}#add{flex:none}
 @media(max-width:700px){.top .act{width:100%}#q{width:auto;flex:1}.bed{height:62px}.bed svg{width:68px;height:68px}}
@@ -249,7 +250,7 @@ header{background:var(--leaf);color:#f3f9e6;position:relative;z-index:5}
 
 <style>
 #note{background:var(--pale);padding-block:12px}#note p{margin:0}
-.vg{font-size:34px;margin:26px 0 0;padding-bottom:10px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:12px}.vg svg{width:46px;height:46px;flex:none}
+.vg{font-size:34px;margin:26px 0 0;padding-bottom:10px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:12px}.vg span{flex:1}.vg svg{width:46px;height:46px;flex:none}
 .pgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.pgs a[aria-current]{background:#f0a51c;border-color:#f0a51c;color:#2a1608}@media(hover:hover){.pgs a:hover{background:#f0a51c;border-color:#f0a51c;color:#2a1608}}
 .dobro{padding-block:clamp(30px,7vw,80px) 30px;max-width:620px}.dobro h2{font-size:clamp(32px,6vw,52px)}.dobro p{font-size:18px;color:var(--soft);margin:14px 0 22px}
 .yr{font:700 20px/1.3 Figtree,system-ui,sans-serif;color:var(--soft);margin:22px 0 10px}#grid>.g{margin-top:22px}
@@ -513,6 +514,15 @@ $('one').onclick=e=>{
 };
 $('one').onkeydown=e=>{if(e.target.id=='gal'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();slide(e.key=='ArrowLeft'?-1:1)}};
 $('yes').onclick=async()=>{const v=del;$('yes').disabled=true;try{await db.doc(col+'/'+v.id).delete();drop(photos(v).map(p=>p.id));$('ask').close();location.hash='p-'+vk(v)}catch(e){$('askp').textContent=msg(e)}$('yes').disabled=false};
+/* duga rec u naslovu se ne lomi: smanjuje se slovo dok cela ne stane u red */
+function uklopi(){
+  const h=[...document.querySelectorAll('.card h3,.vg span,#one h2,#kon .ime')];
+  for(const e of h){e.style.fontSize='';e.style.overflowWrap=''}
+  const m=h.map(e=>{const a=e.clientWidth||e.parentNode.clientWidth-58,b=e.scrollWidth||e.getBoundingClientRect().width;return a>0&&b>a?[parseFloat(getComputedStyle(e).fontSize),a/b]:null});
+  h.forEach((e,i)=>{if(!m[i])return;const f=m[i][0]*m[i][1]*.985;e.style.fontSize=Math.max(11,f).toFixed(1)+'px';if(f<11)e.style.overflowWrap='anywhere'});
+}
+const fit=new MutationObserver(uklopi);fit.observe($('grid'),{childList:true});fit.observe($('one'),{childList:true,attributes:true,attributeFilter:['hidden']});
+addEventListener('resize',uklopi);document.fonts?.addEventListener?.('loadingdone',uklopi);
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* draft survives a page update */
