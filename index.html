@@ -189,8 +189,8 @@ addEventListener('DOMContentLoaded',async()=>{
 window.nazad=()=>{
   for(const i of['prijava','ask','kdlg'])if($(i).open){$(i).close();return true}
   if($('dlg').open){$('cancel').click();return true}
-  if(/^#(kontakt|povrce)$/.test(location.hash)){location.hash='#sve';return true}
-  if(/^#[vp]-/.test(location.hash)){location.hash=/^#v-/.test(location.hash)&&document.querySelector('#one .two')&&$('one').dataset.nazad||location.hash.replace(/^#v-.*/,'').match(/^(#p-.*)\./)?.[1]||'#povrce';return true}
+  if(/^#(kontakt|povrce|cvece)$/.test(location.hash)){location.hash='#sve';return true}
+  if(/^#[vp]-/.test(location.hash)){location.hash=/^#v-/.test(location.hash)&&document.querySelector('#one .two')&&$('one').dataset.nazad||location.hash.replace(/^#v-.*/,'').match(/^(#p-.*)\./)?.[1]||(/^#p-cvet_/.test(location.hash)?'#cvece':'#povrce');return true}
   if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'));return true}
   return false;
 };
@@ -212,6 +212,12 @@ window.nazad=()=>{
 <symbol id="mahuna" viewBox="0 0 100 100"><path d="M8 34c10 34 46 54 84 40-2 10-18 18-38 16C26 87 6 64 8 34z" fill="#2f7430"/><path d="M8 34C22 22 40 26 56 40s28 28 36 34C54 88 18 68 8 34z" fill="#67b04b"/><g fill="#b9e08f"><circle cx="27" cy="42" r="8"/><circle cx="45" cy="54" r="8.5"/><circle cx="64" cy="65" r="7.5"/></g><path d="M8 34C4 26 6 18 12 12" stroke="#2f7430" stroke-width="5" stroke-linecap="round" fill="none"/></symbol>
 <symbol id="salata" viewBox="0 0 100 100"><g transform="translate(50 94) scale(.84) translate(-50 -92)"><path d="M50 92Q50 89 50 86Q48 80 46 75Q48 69 38 64Q35 54 27 54Q20 44 15 49Q5 43 5 51Q-5 49 -1 58Q-9 61 -0 68Q-3 74 7 79Q10 87 19 87Q27 96 33 92Q38 93 44 94Q47 93 50 92z" fill="#3f8a34"/><path d="M50 92Q53 93 56 94Q62 93 67 92Q73 96 81 87Q90 87 93 79Q103 74 100 68Q109 61 101 58Q105 49 95 51Q95 43 85 49Q80 44 73 54Q65 54 62 64Q52 69 54 75Q52 80 50 86Q50 89 50 92z" fill="#2f7430"/><path d="M50 92Q52 89 53 86Q53 79 53 72Q57 67 49 55Q50 44 42 39Q38 25 32 27Q24 15 20 23Q11 15 12 28Q3 26 8 39Q3 43 12 54Q11 64 21 69Q25 83 33 82Q38 87 43 91Q47 91 50 92z" fill="#5fa842"/><path d="M50 92Q53 91 57 91Q62 87 67 82Q75 83 79 69Q89 64 88 54Q97 43 92 39Q97 26 88 28Q89 15 80 23Q76 15 68 27Q62 25 58 39Q50 44 51 55Q43 67 47 72Q47 79 47 86Q48 89 50 92z" fill="#4c9b3f"/><path d="M50 92Q53 90 55 88Q58 83 61 78Q63 71 65 64Q73 58 68 47Q74 36 68 31Q71 16 63 18Q62 3 55 11Q50 -1 45 11Q38 3 37 18Q29 16 32 30Q26 36 32 47Q27 58 35 64Q37 71 39 78Q42 83 45 88Q47 90 50 92z" fill="#8fd05f"/><path d="M50 88L50 33" stroke="#e3f5c4" stroke-width="3" stroke-linecap="round"/><path d="M50 80 41 66M50 80l9-14M50 62l-7-10M50 62l7-10" stroke="#e3f5c4" stroke-width="2.5" stroke-linecap="round"/></g></symbol>
 <symbol id="kupus" viewBox="0 0 100 100"><path d="M50 95C24 97 3 80 5 56 6 44 13 38 20 36c8 26 20 44 30 59z" fill="#3f7f4a"/><path d="M50 95c26 2 47-15 45-39-1-12-8-18-15-20-8 26-20 44-30 59z" fill="#2c6239"/><circle cx="50" cy="48" r="38" fill="#9ccc7a"/><path d="M65 13a38 38 0 0 1-15 73c-9 0-17-3-23-8 34 2 54-28 38-65z" fill="#78b15e"/><path d="M50 86C44 62 46 36 60 12M48 64C38 60 28 50 24 38M49 46c-6-6-11-14-12-24M48 68c12-3 24-12 30-24M50 48c8-4 15-11 18-19" stroke="#eaf7d6" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M5 56c2 24 20 38 45 39-8-4-28-16-45-39z" fill="#5c9f5e"/><path d="M95 56c-2 24-20 38-45 39 8-4 28-16 45-39z" fill="#417f4a"/></symbol>
+<symbol id="cvet" viewBox="0 0 100 100"><path d="M50 50v47" stroke="#3f8a34" stroke-width="5" stroke-linecap="round"/><path d="M50 86C34 88 24 80 20 66c16-1 27 6 30 20z" fill="#5fa842"/><path d="M50 80c16 2 26-6 30-20-16-1-27 6-30 20z" fill="#3f8a34"/><ellipse cx="50" cy="21" rx="8.5" ry="14" fill="#d94f8c" transform="rotate(22 50 40)"/><ellipse cx="50" cy="21" rx="8.5" ry="14" fill="#d94f8c" transform="rotate(68 50 40)"/><ellipse cx="50" cy="21" rx="8.5" ry="14" fill="#d94f8c" transform="rotate(112 50 40)"/><ellipse cx="50" cy="21" rx="8.5" ry="14" fill="#d94f8c" transform="rotate(158 50 40)"/><ellipse cx="50" cy="21" rx="8.5" ry="14" fill="#d94f8c" transform="rotate(202 50 40)"/><ellipse cx="50" cy="21" rx="8.5" ry="14" fill="#d94f8c" transform="rotate(248 50 40)"/><ellipse cx="50" cy="21" rx="8.5" ry="14" fill="#d94f8c" transform="rotate(292 50 40)"/><ellipse cx="50" cy="21" rx="8.5" ry="14" fill="#d94f8c" transform="rotate(338 50 40)"/><ellipse cx="50" cy="22" rx="8.5" ry="14" fill="#f27fb0" transform="rotate(0 50 40)"/><ellipse cx="50" cy="22" rx="8.5" ry="14" fill="#f27fb0" transform="rotate(45 50 40)"/><ellipse cx="50" cy="22" rx="8.5" ry="14" fill="#f27fb0" transform="rotate(90 50 40)"/><ellipse cx="50" cy="22" rx="8.5" ry="14" fill="#f27fb0" transform="rotate(135 50 40)"/><ellipse cx="50" cy="22" rx="8.5" ry="14" fill="#f27fb0" transform="rotate(180 50 40)"/><ellipse cx="50" cy="22" rx="8.5" ry="14" fill="#f27fb0" transform="rotate(225 50 40)"/><ellipse cx="50" cy="22" rx="8.5" ry="14" fill="#f27fb0" transform="rotate(270 50 40)"/><ellipse cx="50" cy="22" rx="8.5" ry="14" fill="#f27fb0" transform="rotate(315 50 40)"/><circle cx="50" cy="40" r="10" fill="#f7c331"/><path d="M58 34a10 10 0 0 1-15 13c8 1 14-4 15-13z" fill="#dd9d12"/></symbol>
+<symbol id="suncokret" viewBox="0 0 100 100"><path d="M50 50v47" stroke="#3f8a34" stroke-width="5" stroke-linecap="round"/><path d="M50 86C34 88 24 80 20 66c16-1 27 6 30 20z" fill="#5fa842"/><path d="M50 80c16 2 26-6 30-20-16-1-27 6-30 20z" fill="#3f8a34"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(15 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(45 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(75 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(105 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(135 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(165 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(195 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(225 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(255 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(285 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(315 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="15" fill="#e09a0c" transform="rotate(345 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(0 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(30 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(60 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(90 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(120 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(150 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(180 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(210 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(240 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(270 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(300 50 40)"/><ellipse cx="50" cy="18" rx="6.5" ry="15" fill="#f9c62b" transform="rotate(330 50 40)"/><circle cx="50" cy="40" r="16" fill="#6b3d1e"/><circle cx="50" cy="40" r="10" fill="#4a2812"/></symbol>
+<symbol id="neven" viewBox="0 0 100 100"><path d="M50 50v47" stroke="#3f8a34" stroke-width="5" stroke-linecap="round"/><path d="M50 86C34 88 24 80 20 66c16-1 27 6 30 20z" fill="#5fa842"/><path d="M50 80c16 2 26-6 30-20-16-1-27 6-30 20z" fill="#3f8a34"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(13 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(39 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(64 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(90 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(116 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(142 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(167 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(193 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(219 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(244 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(270 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(296 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(322 50 40)"/><ellipse cx="50" cy="17" rx="6.5" ry="12" fill="#d9640d" transform="rotate(347 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(0 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(30 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(60 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(90 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(120 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(150 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(180 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(210 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(240 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(270 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(300 50 40)"/><ellipse cx="50" cy="23" rx="6.5" ry="12" fill="#f0831c" transform="rotate(330 50 40)"/><ellipse cx="50" cy="30" rx="6" ry="10" fill="#fba535" transform="rotate(10 50 40)"/><ellipse cx="50" cy="30" rx="6" ry="10" fill="#fba535" transform="rotate(50 50 40)"/><ellipse cx="50" cy="30" rx="6" ry="10" fill="#fba535" transform="rotate(90 50 40)"/><ellipse cx="50" cy="30" rx="6" ry="10" fill="#fba535" transform="rotate(130 50 40)"/><ellipse cx="50" cy="30" rx="6" ry="10" fill="#fba535" transform="rotate(170 50 40)"/><ellipse cx="50" cy="30" rx="6" ry="10" fill="#fba535" transform="rotate(210 50 40)"/><ellipse cx="50" cy="30" rx="6" ry="10" fill="#fba535" transform="rotate(250 50 40)"/><ellipse cx="50" cy="30" rx="6" ry="10" fill="#fba535" transform="rotate(290 50 40)"/><ellipse cx="50" cy="30" rx="6" ry="10" fill="#fba535" transform="rotate(330 50 40)"/><circle cx="50" cy="40" r="7" fill="#d9640d"/></symbol>
+<symbol id="lala" viewBox="0 0 100 100"><path d="M50 56v41" stroke="#3f8a34" stroke-width="5" stroke-linecap="round"/><path d="M50 97C30 90 24 70 26 48c14 10 23 28 24 49z" fill="#5fa842"/><path d="M50 97c20-7 26-27 24-49-14 10-23 28-24 49z" fill="#3f8a34"/><path d="M28 14c8 4 14 10 22 20 8-10 14-16 22-20 6 24 0 46-22 48-22-2-28-24-22-48z" fill="#c92f3a"/><path d="M50 4c12 12 16 26 14 40-2 10-7 16-14 18-7-2-12-8-14-18-2-14 2-28 14-40z" fill="#ec5560"/><path d="M50 4c12 12 16 26 14 40-2 10-7 16-14 18 6-18 6-38 0-58z" fill="#d93f4b"/></symbol>
+<symbol id="ruza" viewBox="0 0 100 100"><path d="M50 54v43" stroke="#2f7430" stroke-width="5" stroke-linecap="round"/><path d="M50 84C36 88 26 82 20 70c14-4 26 2 30 14z" fill="#4c9b3f"/><path d="M50 78c14 4 24-2 30-14-14-4-26 2-30 14z" fill="#2f7430"/><path d="M26 20C16 34 22 58 50 62c28-4 34-28 24-42-10-14-38-14-48 0z" fill="#c21f34"/><path d="M50 62C30 58 22 44 24 26c14 2 26 14 26 36z" fill="#e03a4e"/><path d="M50 62c20-4 28-18 26-36-14 2-26 14-26 36z" fill="#a51528"/><path d="M50 10c14 0 20 8 18 18S58 44 50 44 34 38 32 28s4-18 18-18z" fill="#ef5a6b"/><path d="M42 28c0-7 5-11 11-9s8 9 3 14-15 4-18-3 1-17 13-19" stroke="#a51528" stroke-width="3.2" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="lavanda" viewBox="0 0 100 100"><g transform="rotate(-22 50 97)"><path d="M50 97V22" stroke="#4c8a45" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="50" cy="16" rx="3.6" ry="4.6" fill="#7a5bc4"/><ellipse cx="45.8" cy="23" rx="4.3" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="23" rx="4.3" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="30" rx="5.0" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="30" rx="5.0" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="37" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="37" rx="5.7" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="44" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="44" rx="5.7" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="51" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="51" rx="5.7" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="58" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="58" rx="5.7" ry="4.6" fill="#9b80de"/></g><g transform="rotate(22 50 97)"><path d="M50 97V22" stroke="#4c8a45" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="50" cy="16" rx="3.6" ry="4.6" fill="#7a5bc4"/><ellipse cx="45.8" cy="23" rx="4.3" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="23" rx="4.3" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="30" rx="5.0" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="30" rx="5.0" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="37" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="37" rx="5.7" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="44" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="44" rx="5.7" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="51" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="51" rx="5.7" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="58" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="58" rx="5.7" ry="4.6" fill="#9b80de"/></g><g transform="rotate(0 50 97)"><path d="M50 97V14" stroke="#4c8a45" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="50" cy="8" rx="3.6" ry="4.6" fill="#7a5bc4"/><ellipse cx="45.8" cy="15" rx="4.3" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="15" rx="4.3" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="22" rx="5.0" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="22" rx="5.0" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="29" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="29" rx="5.7" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="36" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="36" rx="5.7" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="43" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="43" rx="5.7" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="50" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="50" rx="5.7" ry="4.6" fill="#9b80de"/><ellipse cx="45.8" cy="57" rx="5.7" ry="4.6" fill="#7a5bc4"/><ellipse cx="54.2" cy="57" rx="5.7" ry="4.6" fill="#9b80de"/></g><path d="M50 97C40 92 34 84 32 72c10 4 16 13 18 25zM50 97c10-5 16-13 18-25-10 4-16 13-18 25z" fill="#5fa842"/></symbol>
 <symbol id="klica" viewBox="0 0 100 100"><path d="M50 96V46" stroke="#3f8a34" stroke-width="6" stroke-linecap="round"/><path d="M50 52C46 26 28 16 6 18c2 24 20 36 44 34z" fill="#6fb84c"/><path d="M50 46c0-24 18-38 44-38 0 26-18 42-44 38z" fill="#4c9b3f"/></symbol>
 </defs></svg>
 
@@ -311,7 +317,8 @@ textarea{min-height:110px;resize:vertical}
 <dialog id="dlg" aria-labelledby="ft"><form id="form" novalidate>
 <h2 id="ft">Nova sorta</h2>
 <div class="f">
-<label class="w6">Povrće<input id="f-veg" list="names" maxlength="60" autocomplete="off" placeholder="npr. Paradajz"></label>
+<label class="w6">Kategorija<select id="f-kat"><option value="">Povrće</option><option value="cvece">Cveće</option></select></label>
+<label class="w6"><span id="vegl">Povrće</span><input id="f-veg" list="names" maxlength="60" autocomplete="off" placeholder="npr. Paradajz"></label>
 <label class="w6">Podgrupa (nije obavezno)<input id="f-grp" list="grps" maxlength="60" autocomplete="off" placeholder="Izaberi postojeću ili upiši novu"></label>
 <label>Naziv sorte<input id="f-name" maxlength="80" autocomplete="off"></label>
 <label>Godina sadnje<input id="f-year" inputmode="numeric" maxlength="4"></label>
@@ -337,8 +344,9 @@ textarea{min-height:110px;resize:vertical}
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fold=s=>String(s??'').toLowerCase().replace(/đ/g,'dj').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const ICONS=[['bosiljak',/bosilj/],['lubenica',/lubenic/],['kukuruz',/kukuruz/],['praziluk',/prazi|poriluk/],['paradajz',/paradajz|rajcic/],['paprika',/papri|feferon|cili|babur/],['krastavac',/krastav|tikvic/],['tikva',/tikv|bundev|dinj/],['sargarepa',/sargarep|mrkv|pastrnak|persun|celer/],['luk',/luk|cvekl|rotkv|repa/],['krompir',/krompir|batat/],['patlidzan',/patlidz/],['mahuna',/pasulj|borani|gras|mahun|bob|sociv/],['kupus',/kupus|kelj|brokol|karfiol|keleraba/],['salata',/salat|spanac|blitv|zelje|rukol|matovil/]];
-const icon=n=>{const f=fold(n);return(ICONS.find(x=>x[1].test(f))||['klica'])[0]};
-const svg=n=>`<svg aria-hidden="true"><use href="#${icon(n)}"/></svg>`;
+const CICONS=[['suncokret',/suncokret/],['neven',/neven|kadific|cinij|dalij|georgin|hrizantem|zinij/],['lala',/^lal|tulip/],['ruza',/ruz|bozur/],['lavanda',/lavand|zumbul|zalfij|salvij/]];
+const icon=(n,k)=>{const f=fold(n);return((k?CICONS:ICONS).find(x=>x[1].test(f))||[k?'cvet':'klica'])[0]};
+const svg=(n,k)=>`<svg aria-hidden="true"><use href="#${icon(n,k)}"/></svg>`;
 const aid=p=>/^[\w-]+$/.test(p?.id||'')?'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-sl="'+p.id:'';
 const pl=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
 const msg=e=>({quota_exceeded:'Baza je puna. Obriši nešto pa pokušaj ponovo.',quota_or_state:'Nema više prostora za slike. Obriši neke stare pa pokušaj ponovo.',too_large:'Slika je prevelika.',unsupported_type:'Ovaj format slike nije podržan. Probaj JPG ili PNG.',rate_limited:'Previše zahteva odjednom. Sačekaj malo pa pokušaj ponovo.',invalid_argument:'Nemaš dozvolu za izmene ili unos nije ispravan.'}[e?.code]||'Nije uspelo. Pokušaj ponovo.');
@@ -346,40 +354,45 @@ const msg=e=>({quota_exceeded:'Baza je puna. Obriši nešto pa pokušaj ponovo.'
 $('bed').innerHTML=['sargarepa','salata','luk','paradajz','krompir','paprika','klica','patlidzan','tikva','krastavac','mahuna'].map(i=>`<svg><use href="#${i}"/></svg>`).join('');
 
 let db=null,assets=null,items=[],ready=false,draft=null,busy=0,shown='',target='form';
-const col='povrce',F=['veg','grp','name','year','notes'];
+const col='povrce',F=['kat','veg','grp','name','year','notes'];
 const by=id=>items.find(x=>x.id===id),photos=v=>Array.isArray(v?.photos)?v.photos:[];
 const say=t=>{$('notet').textContent=t||'';$('note').hidden=!t};
 
+const CVE=['Ruža','Lala','Suncokret','Neven','Kadifica','Muškatla','Petunija','Lavanda','Božur','Hrizantema','Ljiljan','Narcis','Zumbul','Dalija','Gladiola','Perunika','Cinija','Begonija','Hortenzija','Ciklama'];
 const VEG=['Paradajz','Paprika','Krastavac','Tikvice','Bundeva','Šargarepa','Crni luk','Beli luk','Praziluk','Krompir','Patlidžan','Pasulj','Boranija','Grašak','Salata','Kupus','Spanać','Blitva','Cvekla','Rotkvice','Kukuruz','Lubenica','Bosiljak'];
 const slug=n=>fold(n).trim().replace(/[^a-z0-9]/g,c=>c==' '?'-':'_'+c.charCodeAt(0).toString(36))||'nerazvrstano';
 let kontakt=null,cur='',curG='',navs='';
+let kt='';
+const vk=v=>(v.kat=='cvece'?'cvet_':'')+slug(v.veg); // kljuc vrste; cvece i povrce se ne mesaju
 const yrs=v=>v.year?v.year+'.':'Bez godine';
 function list(){
   [,cur='',curG='']=/^#p-([\w-]+)(?:\.([\w-]+))?$/.exec(location.hash)||[];
-  if(cur&&ready&&!items.some(v=>slug(v.veg)===cur))cur='';
-  const up=/^#(povrce$|p-)/.test(location.hash),uG=v=>v.grp?slug(v.grp):'';if(curG&&ready&&!items.some(v=>slug(v.veg)===cur&&uG(v)===curG))curG='';
+  kt=/^#(cvece$|p-cvet_)/.test(location.hash)?'cvece':'';
+  if(cur&&ready&&!items.some(v=>vk(v)===cur))cur='';
+  const up=/^#((povrce|cvece)$|p-)/.test(location.hash),uG=v=>v.grp?slug(v.grp):'';if(curG&&ready&&!items.some(v=>vk(v)===cur&&uG(v)===curG))curG='';
   const q=cur?'':fold($('q').value.trim()),name=(a,b)=>String(a||'').localeCompare(String(b||''),'sr-Latn');
   $('q').hidden=!items.length;
-  const r=items.filter(v=>cur?slug(v.veg)===cur&&(!curG||uG(v)===curG):!q||fold([v.veg,v.grp,v.name,v.sort,v.notes,v.year].join(' ')).includes(q)).sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)||(b.year||0)-(a.year||0)||name(a.name,b.name));
-  const tile=(href,p,ic,n,h,t)=>`<a class="card" href="#${E(href)}"><div class="pic">${aid(p)?`<img src="${aid(p)}" alt="" loading="lazy">`:svg(ic)}${n>1?`<b>${pl(n,'slika','slike','slika')}</b>`:''}</div><div class="t"><h3>${E(h)}</h3>${t?`<p>${E(t)}</p>`:''}</div></a>`;
-  const sort=(v,t)=>tile('v-'+v.id,photos(v)[0],v.veg||v.name,photos(v).length,v.name,t);
+  const r=items.filter(v=>cur?vk(v)===cur&&(!curG||uG(v)===curG):!q?(v.kat||'')===kt:fold([v.veg,v.grp,v.name,v.sort,v.notes,v.year].join(' ')).includes(q)).sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)||(b.year||0)-(a.year||0)||name(a.name,b.name));
+  const tile=(href,p,ic,n,h,t,k)=>`<a class="card" href="#${E(href)}"><div class="pic">${aid(p)?`<img src="${aid(p)}" alt="" loading="lazy">`:svg(ic,k)}${n>1?`<b>${pl(n,'slika','slike','slika')}</b>`:''}</div><div class="t"><h3>${E(h)}</h3>${t?`<p>${E(t)}</p>`:''}</div></a>`;
+  const sort=(v,t)=>tile('v-'+v.id,photos(v)[0],v.veg||v.name,photos(v).length,v.name,t,v.kat);
   const by2=(a,f)=>{const m=new Map();for(const v of a){const k=f(v);m.has(k)||m.set(k,[]);m.get(k).push(v)}return[...m]};
   let h='';
-  if(cur&&r.length){const l=r[0].veg||'Nerazvrstano';h=`<h2 class="vg">${svg(l)}<span>${E(curG?l+': '+r[0].grp:l)}</span></h2>${curG?'':(z=>z.length?`<div class="pgs">${z.map(([g,x])=>`<a class="btn" href="#p-${E(cur)}.${E(g)}">${E(x[0].grp)}</a>`).join('')}</div>`:'')(by2(r.filter(v=>v.grp),uG))}`+by2(r,yrs).map(([y,a])=>`<h3 class="yr">${E(y)}</h3><div class="g">${a.map(v=>sort(v,'')).join('')}</div>`).join('')}
+  if(cur&&r.length){const l=r[0].veg||'Nerazvrstano';h=`<h2 class="vg">${svg(l,r[0].kat)}<span>${E(curG?l+': '+r[0].grp:l)}</span></h2>${curG?'':(z=>z.length?`<div class="pgs">${z.map(([g,x])=>`<a class="btn" href="#p-${E(cur)}.${E(g)}">${E(x[0].grp)}</a>`).join('')}</div>`:'')(by2(r.filter(v=>v.grp),uG))}`+by2(r,yrs).map(([y,a])=>`<h3 class="yr">${E(y)}</h3><div class="g">${a.map(v=>sort(v,'')).join('')}</div>`).join('')}
   else if(q&&r.length)h=`<div class="g">${r.map(v=>sort(v,[v.veg,yrs(v)].filter(Boolean).join(', '))).join('')}</div>`;
-  else if(!up&&!q&&!(ready&&!items.length))h=`<div class="dobro"><h2>Dobro došli</h2><p>Ovde su sorte povrća koje gajim u svojoj bašti, sa slikama i opisom.</p><a class="btn main" href="#povrce">Pogledaj povrće</a></div>`;
-  else if(r.length)h=`<div class="g">${by2(r,v=>slug(v.veg)).map(([k,a])=>tile('p-'+k,a.map(v=>photos(v)[0]).find(Boolean),a[0].veg||'',0,a[0].veg||'Nerazvrstano',pl(a.length,'sorta','sorte','sorti'))).join('')}</div>`;
+  else if(!up&&!q&&!(ready&&!items.length))h=`<div class="dobro"><h2>Dobro došli</h2><p>Ovde ${items.some(v=>v.kat)?'su povrće i cveće':'su sorte povrća'} koje gajim u svojoj bašti, sa slikama i opisom.</p><div class="act"><a class="btn main" href="#povrce">Pogledaj povrće</a>${items.some(v=>v.kat)?'<a class="btn main" href="#cvece">Pogledaj cveće</a>':''}</div></div>`;
+  else if(r.length)h=`<div class="g">${by2(r,vk).map(([k,a])=>tile('p-'+k,a.map(v=>photos(v)[0]).find(Boolean),a[0].veg||'',0,a[0].veg||'Nerazvrstano',pl(a.length,'sorta','sorte','sorti'),a[0].kat)).join('')}</div>`;
   $('grid').innerHTML=h;
-  const na=/^#v-/.test(location.hash)?by(location.hash.slice(3)):null,akt=na?slug(na.veg):cur;
+  const na=/^#v-/.test(location.hash)?by(location.hash.slice(3)):null,akt=na?vk(na):cur;
   const uk=location.hash=='#kontakt',C=x=>x?' aria-current="true"':'',ag=na?uG(na):curG;
-  const veze=by2([...items].sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)),v=>slug(v.veg)).map(([k,a])=>{
+  const veze=kk=>by2(items.filter(v=>(v.kat||'')===kk).sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)),vk).map(([k,a])=>{
     const l=E(a[0].veg||'Nerazvrstano'),gr=by2(a.filter(v=>v.grp),uG).sort((x,y)=>name(x[1][0].grp,y[1][0].grp));
     return gr.length?`<div class="x"><a href="#p-${E(k)}"${C(k===akt)}>${l}</a><div class="pg" hidden>${gr.map(([g,x])=>`<a href="#p-${E(k)}.${E(g)}"${C(k===akt&&g===ag)}>${E(x[0].grp)}</a>`).join('')}</div></div>`:`<a href="#p-${E(k)}"${C(k===akt)}>${l}</a>`}).join('');
-  const nav=`<a href="#sve"${C(!na&&!up&&!uk)}>Početna</a><div class="pod"><a href="#povrce"${C(na||up)}>Povrće</a>${veze?`<div class="meni" hidden>${veze}</div>`:''}</div><a href="#kontakt"${C(uk)}>Kontakt</a>`;
+  const ak=na?na.kat||'':up?kt:null,pod=(h,l,kk)=>{const m=veze(kk);return`<div class="pod"><a href="#${h}"${C(ak===kk)}>${l}</a>${m?`<div class="meni" hidden>${m}</div>`:''}</div>`};
+  const nav=`<a href="#sve"${C(ak===null&&!uk)}>Početna</a>${pod('povrce','Povrće','')}${pod('cvece','Cveće','cvece')}<a href="#kontakt"${C(uk)}>Kontakt</a>`;
   if(nav!==navs)$('vrste').innerHTML=navs=nav;
-  $('names').innerHTML=[...new Map([...VEG,...items.map(v=>v.veg).filter(Boolean)].map(n=>[fold(n),n])).values()].map(n=>`<option value="${E(n)}">`).join('');
+  if(!$('dlg').open)grps();
   $('empty').hidden=!!h;
-  if(ready){$('et').textContent=items.length?'Nema takve sorte':'Bašta je još prazna';$('ep').textContent=items.length?'Probaj drugu reč.':assets?'Upiši povrće, naziv sorte i godinu sadnje, pa dodaj slike i opis.':'';$('add2').hidden=!!items.length||!assets}
+  if(ready){const pr=!items.length,nema=!q&&!pr;$('et').textContent=pr?'Bašta je još prazna':nema?(kt?'Cveće još nije uneto':'Povrće još nije uneto'):'Nema takve sorte';$('ep').textContent=pr?assets?'Upiši povrće, naziv sorte i godinu sadnje, pa dodaj slike i opis.':'':nema?'':'Probaj drugu reč.';$('add2').hidden=!(pr||nema)||!assets;$('add2').textContent=kt?'Dodaj prvi cvet':'Dodaj prvu sortu'}
 }
 
 function one(){
@@ -387,11 +400,11 @@ function one(){
   const uk=location.hash=='#kontakt';$('one').hidden=!id;$('kon').hidden=!uk;$('list').hidden=!!id||uk;if(uk)kont();
   if(!id){shown='';return}
   if(!v){shown='';$('one').innerHTML=`<h2>${ready?'Ova sorta više ne postoji':'Učitavam…'}</h2>`;return}
-  $('one').dataset.nazad='#p-'+slug(v.veg)+(v.grp?'.'+slug(v.grp):'');
+  $('one').dataset.nazad='#p-'+vk(v)+(v.grp?'.'+slug(v.grp):'');
   const key=JSON.stringify([v,!!assets]);if(key===shown)return;shown=key;
   const p=photos(v);
   $('one').innerHTML=`<div class="two"><div>
-  <div class="gal" id="gal" tabindex="0" aria-label="Slike">${p.length?p.map(x=>`<figure><img src="${aid(x)}" alt="${E(v.name)}">${x.cap?`<figcaption>${E(x.cap)}</figcaption>`:''}</figure>`).join(''):`<figure class="no">${svg(v.veg||v.name)}</figure>`}</div>
+  <div class="gal" id="gal" tabindex="0" aria-label="Slike">${p.length?p.map(x=>`<figure><img src="${aid(x)}" alt="${E(v.name)}">${x.cap?`<figcaption>${E(x.cap)}</figcaption>`:''}</figure>`).join(''):`<figure class="no">${svg(v.veg||v.name,v.kat)}</figure>`}</div>
   ${p.length>1?`<div class="nav"><button data-a="prev">Prethodna</button><span>${pl(p.length,'slika','slike','slika')}</span><button data-a="next">Sledeća</button></div>`:''}</div>
   <div><h2>${E(v.name)}</h2><p class="sub">${E([v.veg,v.grp,v.year?'godina sadnje '+v.year+'.':''].filter(Boolean).join(', '))}</p>
   ${v.notes?`<p class="txt">${E(v.notes)}</p>`:''}
@@ -412,10 +425,16 @@ const render=()=>{list();one()};
 /* form */
 function open(v){
   draft={id:v?v.id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),old:!!v,photos:photos(v).map(p=>({...p})),fresh:[],gone:[]};
-  const x=v||{veg:cur?items.find(i=>slug(i.veg)===cur)?.veg:'',grp:curG?items.find(i=>slug(i.veg)===cur&&i.grp&&slug(i.grp)===curG)?.grp:'',year:new Date().getFullYear()};for(const f of F)$('f-'+f).value=x[f]??'';
+const uz=cur&&items.find(i=>vk(i)===cur&&(!curG||i.grp&&slug(i.grp)===curG)),x=v||{kat:uz?uz.kat:kt,veg:uz?uz.veg:'',grp:curG&&uz?uz.grp:'',year:new Date().getFullYear()};for(const f of F)$('f-'+f).value=x[f]??'';
   show();
 }
-function grps(){const k=slug($('f-veg').value);$('grps').innerHTML=[...new Map(items.filter(v=>v.grp&&slug(v.veg)===k).map(v=>[slug(v.grp),v.grp])).values()].map(g=>`<option value="${E(g)}">`).join('')}
+function grps(){
+  const c=$('f-kat').value,k=vk({kat:c,veg:$('f-veg').value}),op=a=>[...new Map(a.map(n=>[slug(n),n])).values()].map(n=>`<option value="${E(n)}">`).join('');
+  $('vegl').textContent=c?'Cvet':'Povrće';$('f-veg').placeholder=c?'npr. Ruža':'npr. Paradajz';
+  $('names').innerHTML=op([...(c?CVE:VEG),...items.filter(v=>v.veg&&(v.kat||'')===c).map(v=>v.veg)]);
+  $('grps').innerHTML=op(items.filter(v=>v.grp&&vk(v)===k).map(v=>v.grp));
+}
+$('f-kat').addEventListener('change',grps);
 $('f-veg').addEventListener('input',grps);
 function show(){grps();$('ft').textContent=draft.old?'Izmeni sortu':'Nova sorta';$('err').textContent=$('uerr').textContent='';pics();if(!$('dlg').open)$('dlg').showModal()}
 function pics(){
@@ -450,7 +469,7 @@ $('ph').onclick=e=>{const d=e.target.dataset;if(d.r!=null){const[p]=draft.photos
 $('form').oninput=()=>keep();
 $('form').onsubmit=async e=>{
   e.preventDefault();if(busy)return;const g=f=>$('f-'+f).value.trim(),er=(t,f)=>{$('err').textContent=t;$('f-'+f)?.focus()};
-  if(!g('veg'))return er('Upiši koje je povrće, na primer Paradajz.','veg');
+  if(!g('veg'))return er(g('kat')?'Upiši koji je cvet, na primer Ruža.':'Upiši koje je povrće, na primer Paradajz.','veg');
   if(!g('name'))return er('Upiši naziv sorte.','name');
   const yr=+g('year');if(!(yr>=1900&&yr<=2100))return er('Upiši godinu, na primer 2026.','year');
   const d=draft,old=by(d.id),v={...old};delete v.id;for(const f of F)v[f]=g(f);
@@ -464,7 +483,7 @@ const cancel=()=>{if($('save').textContent!='Sačuvaj')return;if(draft)drop(draf
 $('cancel').onclick=cancel;$('dlg').addEventListener('cancel',e=>{e.preventDefault();cancel()});
 
 $('add').onclick=$('add2').onclick=()=>open();
-$('q').oninput=()=>{keep();if(/^#([vp]-|kontakt|povrce)/.test(location.hash))location.hash='sve';else list()};
+$('q').oninput=()=>{keep();if(/^#([vp]-|kontakt|povrce|cvece)/.test(location.hash))location.hash='sve';else list()};
 /* meni na braon traci: mis ga otvara prelaskom; klik i dodir otvaraju stranu */
 const PAUZA=350; // ms pre otvaranja menija i podmenija
 let zat=0,otv=0,cuti=false;
@@ -493,7 +512,7 @@ $('one').onclick=e=>{
   if(a=='del'){del=v;$('askp').textContent=`${v.name}, ${v.year}. Briše se unos${photos(v).length?' i '+pl(photos(v).length,'slika','slike','slika'):''}. To se ne može vratiti.`;$('ask').showModal()}
 };
 $('one').onkeydown=e=>{if(e.target.id=='gal'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();slide(e.key=='ArrowLeft'?-1:1)}};
-$('yes').onclick=async()=>{const v=del;$('yes').disabled=true;try{await db.doc(col+'/'+v.id).delete();drop(photos(v).map(p=>p.id));$('ask').close();location.hash='p-'+slug(v.veg)}catch(e){$('askp').textContent=msg(e)}$('yes').disabled=false};
+$('yes').onclick=async()=>{const v=del;$('yes').disabled=true;try{await db.doc(col+'/'+v.id).delete();drop(photos(v).map(p=>p.id));$('ask').close();location.hash='p-'+vk(v)}catch(e){$('askp').textContent=msg(e)}$('yes').disabled=false};
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* draft survives a page update */
