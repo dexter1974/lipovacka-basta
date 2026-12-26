@@ -188,8 +188,9 @@ addEventListener('DOMContentLoaded',async()=>{
 });
 window.nazad=()=>{
   const pm=document.querySelector('.pod>[aria-expanded=true]');if(pm){pm.click();return true}
-  for(const i of['prijava','ask'])if($(i).open){$(i).close();return true}
+  for(const i of['prijava','ask','kdlg'])if($(i).open){$(i).close();return true}
   if($('dlg').open){$('cancel').click();return true}
+  if(location.hash=='#kontakt'){location.hash='#sve';return true}
   if(/^#[vp]-/.test(location.hash)){location.hash=/^#v-/.test(location.hash)&&document.querySelector('#one .two')&&$('one').dataset.nazad||'#sve';return true}
   if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'));return true}
   return false;
@@ -223,11 +224,14 @@ header{background:var(--leaf);color:#f3f9e6;position:relative;z-index:5}
 .bed svg{flex:none;width:92px;height:92px}.bed svg:nth-child(even){margin-top:16px}.bed svg:nth-child(3n){margin-top:7px}
 .soil{min-height:22px;background:var(--soil);position:relative}
 #vrste{display:flex;flex-wrap:wrap;gap:0 6px;padding-inline:calc(max(16px,3vw) - 12px)}
-.pod{position:relative}.pod>button{background:none;border-width:4px 0;border-style:solid;border-radius:0;gap:8px}.pod>button::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-bottom:-5px}.pod>button[aria-expanded=true]{background:#0003}
-.meni{position:absolute;top:100%;left:0;z-index:9;width:max-content;max-width:min(340px,calc(100vw - 16px));max-height:min(60vh,420px);overflow-y:auto;background:var(--bg);border-radius:0 0 10px 10px;box-shadow:0 10px 28px #0006;padding:6px 0}
-.meni a{display:flex;align-items:center;min-height:44px;padding:8px 18px;color:var(--ink);text-decoration:none;line-height:1.3;overflow-wrap:anywhere}.meni a:hover,.meni a:focus-visible{background:var(--pale);outline-offset:-3px}.meni a:first-child{font-weight:700;border-bottom:1px solid var(--line)}.meni a[aria-current]{font-weight:700}
-#vrste>a,.pod>button{color:#f8f1e2;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 12px;border-bottom:4px solid transparent;border-top:4px solid transparent}
-#vrste>a:hover,.pod>button:hover{text-decoration:underline;text-underline-offset:4px}#vrste>a[aria-current],.pod>button[aria-current]{border-bottom-color:#f0a51c}#vrste>a:focus-visible,.pod>button:focus-visible{outline-color:#f8f1e2;outline-offset:-4px}
+#vrste>a,.pod>button{color:#f8f1e2;background:none;border:0;border-radius:0;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 16px}
+.pod{position:relative}.pod>button{gap:8px}.pod>button::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-bottom:-5px}
+.meni{position:absolute;top:100%;left:0;z-index:9;width:min(640px,calc(100vw - 16px));max-height:min(70vh,620px);overflow-y:auto;background:var(--bg);border-radius:0 0 10px 10px;box-shadow:0 10px 28px #0006;padding:8px;columns:3;column-gap:8px}
+.meni a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 12px;border-radius:6px;color:var(--ink);font-weight:600;text-decoration:none;line-height:1.25;overflow-wrap:anywhere;break-inside:avoid}.meni a span{font-weight:400;font-size:15px;opacity:.75}.meni a.g{font-weight:400;padding-left:26px}
+#vrste>a[aria-current],.pod>button[aria-current],.pod>button[aria-expanded=true],.meni a[aria-current]{background:#f0a51c;color:#2a1608}
+@media(hover:hover){#vrste>a:hover,.pod>button:hover,.meni a:hover{background:#f0a51c;color:#2a1608}}
+#vrste>a:focus-visible,.pod>button:focus-visible{outline-color:#f8f1e2;outline-offset:-4px}.meni a:focus-visible{outline-offset:-3px}
+@media(max-width:560px){.meni{columns:2}}
 .top .act{flex-wrap:nowrap;align-items:center}#q{width:300px;border-color:transparent}#q:focus-visible{outline-color:#f0a51c}#add{flex:none}
 @media(max-width:700px){.top .act{width:100%}#q{width:auto;flex:1}.bed{height:62px}.bed svg{width:68px;height:68px}}
 </style>
@@ -243,7 +247,7 @@ header{background:var(--leaf);color:#f3f9e6;position:relative;z-index:5}
 .yr{font:700 20px/1.3 Figtree,system-ui,sans-serif;color:var(--soft);margin:22px 0 10px}#grid>.g{margin-top:22px}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px}#grid{padding-bottom:56px}
 .card{display:flex;flex-direction:column;background:var(--pale);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
-.card:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+@media(hover:hover){.card:hover{background:#f0a51c;color:#2a1608}.card:hover p{color:inherit}}
 .pic{aspect-ratio:4/3;background:light-dark(#c9e2a6,#28472f);display:grid;place-items:center;overflow:hidden;position:relative}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}.pic svg{width:56%;height:78%}
 .pic b{position:absolute;right:10px;bottom:10px;background:#12452b;color:#fff;font-size:14px;padding:2px 9px;border-radius:12px}
@@ -275,6 +279,7 @@ header{background:var(--leaf);color:#f3f9e6;position:relative;z-index:5}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-width:66ch}
 </style>
 <section id="one" class="in" hidden></section>
+<section id="kon" class="in" hidden></section>
 </main>
 <footer class="in"><button id="odjava" hidden>Odjavi se</button></footer>
 <style>
@@ -313,6 +318,14 @@ textarea{min-height:110px;resize:vertical}
 <div id="phs"><h3 style="margin-top:22px;font-size:22px">Slike</h3><div class="ph" id="ph"></div><button type="button" id="pick">Dodaj slike</button><p id="uerr" role="alert"></p></div>
 <div class="foot"><div class="act"><button class="main" id="save">Sačuvaj</button><button type="button" id="cancel">Otkaži</button></div><p id="err" role="alert"></p></div>
 </form></dialog>
+<style>
+#kon{padding-block:30px 60px}#kon h2{font-size:clamp(32px,5vw,46px)}#kon p{margin:18px 0 0;color:var(--soft)}#kon p a,#kon .ime,#kon .txt{color:var(--ink);font-size:20px;overflow-wrap:anywhere}#kon p a{display:inline-flex;min-height:44px;align-items:center}#kon .txt{font-size:17px}#kon button{margin-top:24px}
+#kform label{display:block;font-weight:600;font-size:15px;margin-bottom:14px}#kform input,#kform textarea{margin-top:5px}#kerr{color:var(--red);font-weight:600;margin:0 0 14px}#kerr:empty{display:none}
+</style>
+<dialog id="kdlg" aria-labelledby="kt"><form id="kform" novalidate style="padding-bottom:22px"><h2 id="kt">Kontakt</h2>
+<p style="margin:-6px 0 16px;color:var(--soft)">Sve što ovde upišeš vide svi posetioci stranice. Prazna polja se ne prikazuju.</p>
+<label>Ime<input id="k-ime" maxlength="80"></label><label>Telefon<input id="k-tel" type="tel" maxlength="40"></label><label>Email<input id="k-mail" type="email" maxlength="120"></label><label>Poruka posetiocima<textarea id="k-tekst" maxlength="2000"></textarea></label>
+<p id="kerr" role="alert"></p><div class="act"><button class="main" id="ksac">Sačuvaj</button><button type="button" id="kot">Otkaži</button></div></form></dialog>
 <dialog id="ask" aria-labelledby="askt"><form method="dialog" style="padding-bottom:22px"><h2 id="askt">Obrisati ovu sortu?</h2><p id="askp"></p><div class="act"><button type="button" class="main" id="yes">Obriši</button><button>Zadrži</button></div></form></dialog>
 <datalist id="names"></datalist><datalist id="grps"></datalist>
 <input type="file" id="file" accept="image/*" multiple hidden>
@@ -337,7 +350,7 @@ const say=t=>{$('notet').textContent=t||'';$('note').hidden=!t};
 
 const VEG=['Paradajz','Paprika','Krastavac','Tikvice','Bundeva','Šargarepa','Crni luk','Beli luk','Praziluk','Krompir','Patlidžan','Pasulj','Boranija','Grašak','Salata','Kupus','Spanać','Blitva','Cvekla','Rotkvice','Kukuruz','Lubenica','Bosiljak'];
 const slug=n=>fold(n).trim().replace(/[^a-z0-9]/g,c=>c==' '?'-':'_'+c.charCodeAt(0).toString(36))||'nerazvrstano';
-let cur='',curG='',navs='';
+let kontakt=null,cur='',curG='',navs='';
 const yrs=v=>v.year?v.year+'.':'Bez godine';
 function list(){
   [,cur='',curG='']=/^#p-([\w-]+)(?:\.([\w-]+))?$/.exec(location.hash)||[];
@@ -355,9 +368,9 @@ function list(){
   else if(r.length)h=`<div class="g">${by2(r,v=>slug(v.veg)).map(([k,a])=>tile('p-'+k,a.map(v=>photos(v)[0]).find(Boolean),a[0].veg||'',0,a[0].veg||'Nerazvrstano',pl(a.length,'sorta','sorte','sorti'))).join('')}</div>`;
   $('grid').innerHTML=h;
   const na=/^#v-/.test(location.hash)?by(location.hash.slice(3)):null,akt=na?slug(na.veg):cur;
-  const nav=`<a href="#sve"${!na&&!cur?' aria-current="true"':''}>Početna</a>`+by2([...items].sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)),v=>slug(v.veg)).map(([k,a])=>{const l=E(a[0].veg||'Nerazvrstano'),c=k===akt?' aria-current="true"':'';
-    const gr=by2(a.filter(v=>v.grp),uG).sort((x,y)=>name(x[1][0].grp,y[1][0].grp)),ag=k===akt?(na?uG(na):curG):'';
-    return gr.length?`<div class="pod"><button type="button" aria-expanded="false" aria-controls="m-${E(k)}"${c}>${l}</button><div class="meni" id="m-${E(k)}" hidden><a href="#p-${E(k)}">Sve sorte</a>${gr.map(([g,x])=>`<a href="#p-${E(k)}.${E(g)}"${g===ag?' aria-current="true"':''}>${E(x[0].grp)}</a>`).join('')}</div></div>`:`<a href="#p-${E(k)}"${c}>${l}</a>`}).join('');
+  const uk=location.hash=='#kontakt',C=x=>x?' aria-current="true"':'',ag=na?uG(na):curG;
+  const veze=by2([...items].sort((a,b)=>!a.veg-!b.veg||name(a.veg,b.veg)),v=>slug(v.veg)).map(([k,a])=>`<a href="#p-${E(k)}"${C(k===akt&&!ag)}>${E(a[0].veg||'Nerazvrstano')}<span>${a.length}</span></a>`+by2(a.filter(v=>v.grp),uG).sort((x,y)=>name(x[1][0].grp,y[1][0].grp)).map(([g,x])=>`<a class="g" href="#p-${E(k)}.${E(g)}"${C(k===akt&&g===ag)}>${E(x[0].grp)}<span>${x.length}</span></a>`).join('')).join('');
+  const nav=`<a href="#sve"${C(!na&&!cur&&!uk)}>Početna</a>`+(veze?`<div class="pod"><button type="button" aria-expanded="false" aria-controls="m-povrce"${C(na||cur)}>Povrće</button><div class="meni" id="m-povrce" hidden>${veze}</div></div>`:'')+`<a href="#kontakt"${C(uk)}>Kontakt</a>`;
   if(nav!==navs)$('vrste').innerHTML=navs=nav;
   $('names').innerHTML=[...new Map([...VEG,...items.map(v=>v.veg).filter(Boolean)].map(n=>[fold(n),n])).values()].map(n=>`<option value="${E(n)}">`).join('');
   $('empty').hidden=!!r.length;
@@ -366,7 +379,7 @@ function list(){
 
 function one(){
   const m=/^#v-([\w-]+)$/.exec(location.hash),id=m?.[1],v=id&&by(id);
-  $('one').hidden=!id;$('list').hidden=!!id;
+  const uk=location.hash=='#kontakt';$('one').hidden=!id;$('kon').hidden=!uk;$('list').hidden=!!id||uk;if(uk)kont();
   if(!id){shown='';return}
   if(!v){shown='';$('one').innerHTML=`<h2>${ready?'Ova sorta više ne postoji':'Učitavam…'}</h2>`;return}
   $('one').dataset.nazad='#p-'+slug(v.veg)+(v.grp?'.'+slug(v.grp):'');
@@ -379,6 +392,16 @@ function one(){
   ${v.notes?`<p class="txt">${E(v.notes)}</p>`:''}
   ${assets?`<div class="act" style="margin-top:22px"><button class="main" data-a="edit">Izmeni</button><button data-a="photo">Dodaj slike</button><button data-a="del">Obriši</button></div>`:''}</div></div>`;
 }
+function kont(){
+  const k=kontakt||{},t=String(k.tel||'').replace(/[^\d+]/g,''),m=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(k.mail||'')?k.mail:'';
+  const h=`<h2>Kontakt</h2>${k.ime?`<p class="ime">${E(k.ime)}</p>`:''}${k.tel?`<p>Telefon<br><a href="tel:${E(t)}">${E(k.tel)}</a></p>`:''}${k.mail?`<p>Email<br>${m?`<a href="mailto:${E(m)}">${E(m)}</a>`:E(k.mail)}</p>`:''}${k.tekst?`<p class="txt">${E(k.tekst)}</p>`:''}${k.ime||k.tel||k.mail||k.tekst?'':`<p>${ready?'Kontakt još nije unet.':'Učitavam…'}</p>`}${assets?'<button class="main" id="kizm">Izmeni kontakt</button>':''}`;
+  if($('kon').dataset.h!==h){$('kon').dataset.h=h;$('kon').innerHTML=h}
+}
+$('kon').onclick=e=>{if(e.target.id!='kizm')return;for(const f of['ime','tel','mail','tekst'])$('k-'+f).value=kontakt?.[f]||'';$('kerr').textContent='';$('kdlg').showModal()};
+$('kot').onclick=()=>$('kdlg').close();
+$('kform').onsubmit=async e=>{e.preventDefault();const v={...kontakt};delete v.id;for(const f of['ime','tel','mail','tekst'])v[f]=$('k-'+f).value.trim();
+  if(v.mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.mail)){$('kerr').textContent='Email nije ispravno upisan.';return}
+  $('ksac').disabled=true;try{await db.doc(col+'/kontakt').set(v);$('kdlg').close()}catch(x){$('kerr').textContent=msg(x)}$('ksac').disabled=false};
 const render=()=>{list();one()};
 
 /* form */
@@ -436,7 +459,7 @@ const cancel=()=>{if($('save').textContent!='Sačuvaj')return;if(draft)drop(draf
 $('cancel').onclick=cancel;$('dlg').addEventListener('cancel',e=>{e.preventDefault();cancel()});
 
 $('add').onclick=$('add2').onclick=()=>open();
-$('q').oninput=()=>{keep();if(/^#[vp]-/.test(location.hash))location.hash='sve';else list()};
+$('q').oninput=()=>{keep();if(/^#([vp]-|kontakt)/.test(location.hash))location.hash='sve';else list()};
 function meni(b){
   for(const x of document.querySelectorAll('.pod>button')){const o=x===b&&x.getAttribute('aria-expanded')!='true',m=x.nextElementSibling;x.setAttribute('aria-expanded',o);m.hidden=!o;
     if(o){m.style.left=0;m.style.left=Math.min(0,document.documentElement.clientWidth-8-m.getBoundingClientRect().right)+'px'}}
@@ -467,7 +490,7 @@ async function boot(){
   if(!db){clearTimeout(slow);say('');$('et').textContent='Baza nije dostupna';$('ep').textContent='Otvori stranicu prijavljen na svoj Claude nalog pa pokušaj ponovo.';return}
   as.then(x=>{assets=x;$('add').hidden=!x||!ready;shown='';render()});
   db.collection(col).onSnapshot(s=>{
-    items=s.docs.map(d=>({...d.data(),id:d.id}));
+    const sv=s.docs.map(d=>({...d.data(),id:d.id}));kontakt=sv.find(x=>x.id=='kontakt')||null;items=sv.filter(x=>x.id!='kontakt'); // kontakt je poseban zapis u istoj tabeli
     if(!s.metadata.fromCache){clearTimeout(slow);ready=true;say('');$('add').hidden=!assets}
     render();
   },e=>{clearTimeout(slow);say('Veza sa bazom je prekinuta. Osveži stranicu.')});
